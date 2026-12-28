@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="xweb-build" content="2026-12-28.2340">
+<meta name="xweb-build" content="2026-12-29.0235">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>X</title>
 <script>
@@ -1691,6 +1691,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
       seenPost[key] = 1;
       newPosts.push({
         id: nextId++, avatar: p.avatar, name: p.name, handle: p.handle,
+        acc: profileAccForPost(world, p),
         text: p.text, imgDesc: p.imgDesc,
         likes: '0', retweets: '0', replies: String((p.comments || []).length), views: '0',
         comments: p.comments
@@ -2271,6 +2272,58 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     return '';
   }
 
+  /* 刷推特里的帖子作者是否对应当前视角可查看的角色账号（大号/小号/user），返回账号 key 或 '' */
+  function profileAccForPost(world, p) {
+    var W = WORLDS[world];
+    if (!W || !p) return '';
+    var allow = PROFILE_AVATAR_ACC[world] || [];
+    if (p.acc && allow.indexOf(p.acc) >= 0) return p.acc;
+    var nm = strTrim(p.name).toLowerCase();
+    var hd = normHandle(p.handle).toLowerCase();
+    for (var i = 0; i < allow.length; i++) {
+      var cfg = W.cfg[allow[i]];
+      if (!cfg) continue;
+      if (nm && cfg.name && nm === strTrim(cfg.name).toLowerCase()) return allow[i];
+      if (hd && cfg.handle && hd === normHandle(cfg.handle).toLowerCase()) return allow[i];
+    }
+    if (p.avatar) {
+      for (var j = 0; j < allow.length; j++) {
+        var c2 = W.cfg[allow[j]];
+        if (c2 && c2.avatar && c2.avatar === p.avatar) return allow[j];
+      }
+    }
+    return '';
+  }
+
+  /* 角色主页时间线 = 刷推特里该账号发的推文（自动同步） + 个人主页导入的推文（按内容去重） */
+  function profileTimeline(accKey) {
+    var W = CURRENT();
+    var base = accKey === 'user' ? (W.userTimeline || []) : ((W.cfg[accKey] && W.cfg[accKey].timeline) || []);
+    var synced = [];
+    (W.groups || []).forEach(function (g) {
+      (g.posts || []).forEach(function (p) {
+        if (profileAccForPost(W.key, p) !== accKey) return;
+        synced.push({
+          id: 'tw-' + p.id,
+          text: p.text || '',
+          time: '',
+          likes: p.likes || '0',
+          rt: p.retweets || '0',
+          replies: p.replies || String((p.comments || []).length),
+          views: p.views || '0',
+          type: p.imgDesc ? 'image' : 'text',
+          imgDesc: p.imgDesc || '',
+          comments: p.comments || []
+        });
+      });
+    });
+    if (!synced.length) return base;
+    var seen = {};
+    synced.forEach(function (p) { seen[(p.text || '') + '\u0001' + (p.imgDesc || '')] = 1; });
+    var rest = base.filter(function (p) { return !seen[(p.text || '') + '\u0001' + (p.imgDesc || '')]; });
+    return synced.concat(rest);
+  }
+
   function profilePostHtml(data, p, postNum) {
     var comments = (p.comments || []).map(commentHtml).join('');
     return '<div class="Mg_Post_Wrapper">' +
@@ -2279,7 +2332,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
         '<div class="Mg_Post_Body">' +
           '<div class="Mg_Post_Header">' +
             '<span class="Mg_Post_Name">' + esc(data.name) + '</span>' +
-            '<span class="Mg_Post_Handle">· ' + esc(p.time) + '</span>' +
+            '<span class="Mg_Post_Handle">' + (p.time ? '· ' + esc(p.time) : '') + '</span>' +
           '</div>' +
           (p.text ? '<div class="Mg_Post_Text">' + esc(p.text) + '</div>' : '') +
           profileMediaHtml(p) +
@@ -2340,7 +2393,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
       el.classList.toggle('is-active', el.getAttribute('data-acc') === accKey);
     });
 
-    var timeline = accKey === 'user' ? (W.userTimeline || []) : (data.timeline || []);
+    var timeline = profileTimeline(accKey);
     var listNode = $('POST_LIST_V6');
     listNode.innerHTML = timeline.map(function (p, index) {
       return profilePostHtml(data, p, index + 1);
