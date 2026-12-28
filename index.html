@@ -1806,17 +1806,23 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
   }
 
   function loadContentStore() {
-    try {
-      var raw = localStorage.getItem(CONTENT_KEY);
-      if (raw) CONTENT = normalizeContentStore(JSON.parse(raw));
-    } catch (e) {
-      CONTENT = { old: emptyContent(), 'new': emptyContent() };
+    var raw = null;
+    try { raw = localStorage.getItem(CONTENT_KEY); } catch (e) {}
+    if (!raw) { try { raw = sessionStorage.getItem(CONTENT_KEY); } catch (e2) {} }
+    if (raw) {
+      try { CONTENT = normalizeContentStore(JSON.parse(raw)); }
+      catch (e3) { CONTENT = { old: emptyContent(), 'new': emptyContent() }; }
     }
     hydrateWorlds();
   }
 
+  /* 写入缓存：localStorage → sessionStorage → 仅内存；返回 'local' / 'session' / '' */
   function saveContentStore() {
-    try { localStorage.setItem(CONTENT_KEY, JSON.stringify(CONTENT)); return true; } catch (e) { return false; }
+    var json;
+    try { json = JSON.stringify(CONTENT); } catch (e0) { return ''; }
+    try { localStorage.setItem(CONTENT_KEY, json); return 'local'; } catch (e1) {}
+    try { sessionStorage.setItem(CONTENT_KEY, json); return 'session'; } catch (e2) {}
+    return '';
   }
 
   function extractImportBlocks(text) {
@@ -1877,13 +1883,12 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     var message = buildImportMessage(results);
     if (!anyChange) return { ok: true, message: message };
 
-    if (!saveContentStore()) {
-      if (backup) CONTENT = normalizeContentStore(backup);
-      hydrateWorlds();
-      loadUserProfile();
-      loadPersonaProfiles();
-      applyWorld(STATE.world, STATE.perspective);
-      return { ok: false, reason: 'quota' };
+    /* 本地存储不可用时不再让整个导入失败：仍写入内存，给出明确提示 */
+    var saved = saveContentStore();
+    if (saved === 'session') {
+      message += ' ｜ 注意：本地存储写入失败，内容仅暂存在当前标签页，关闭后会丢失';
+    } else if (!saved) {
+      message += ' ｜ 注意：当前浏览器禁用了本地存储（无痕/隐私模式或内嵌浏览器），刷新后导入内容会消失';
     }
 
     var infoUpdates = {}, touched = [];
@@ -2753,6 +2758,10 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     var content = $('INPUT_CONTENT').value;
 
     /* 粘贴的是 <tw> / <hpg> 导入文本 → 自动识别并导入到对应视角 */
+    /* 从聊天窗口/网页复制时，尖括号可能被转义成 &lt;tw&gt;，这里兼容还原 */
+    if (!/<(tw|hpg)>/i.test(content) && /&lt;\s*(tw|hpg)\s*&gt;/i.test(content)) {
+      content = content.replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    }
     if (/<(tw|hpg)>/i.test(content)) {
       var blocks = extractImportBlocks(content);
       if (!blocks.length) {
@@ -2766,7 +2775,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
       }
       closeCompose();
       resetComposeFields();
-      showToast(res.message, 3800);
+      showToast(res.message, /注意：/.test(res.message) ? 5600 : 4200);
       return;
     }
 
@@ -3122,7 +3131,6 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
   function init() {
     initTheme();
-    /* 旧版本地缓存（user 资料 / 人物资料）不再沿用，读取前清掉，保证从干净状态开始 */
     try {
       localStorage.removeItem('xweb-user-profile-v1');
       localStorage.removeItem('xweb-persona-profiles-v1');
