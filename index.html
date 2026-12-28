@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>X</title>
+<script>
+/* 尽早恢复主题，避免亮色模式首屏闪黑 */
+(function(){try{ if(localStorage.getItem('xweb-theme')==='light'){ document.documentElement.classList.add('x-light'); } }catch(e){}})();
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap');
+
+/* ============================================================
+   0. 基础重置 & 字体（与 test.html 相同字体，手机端同样生效）
+   ============================================================ */
+:root{
+  --font-ui:'Inter','Noto Serif SC',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  --font-text:'Noto Serif SC','Inter',serif;
+}
+html{ --X_PAGE_BG:#000000; }
+html.x-light{ --X_PAGE_BG:#ffffff; }
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; width:100%; height:100%; }
+body{
+  min-height:100vh;
+  height:100vh;
+  overflow:hidden;
+  background:var(--X_PAGE_BG);
+  color:#e7e9ea;
+  font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  padding:0;
+}
+/* 视图切换 */
+.censy-view{ width:100%; height:100vh; }
+.censy-view.hidden{ display:none !important; }
+/* 时间线里可点击跳转的头像 */
+.censy-click-avatar{ cursor:pointer; }
+/* 返回按钮（显示在个人主页头图上，深浅主题通用） */
+.censy-back-btn{
+  display:flex; align-items:center; gap:6px;
+  padding:8px 14px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:999px;
+  background:rgba(0,0,0,.55);
+  color:#ffffff;
+  cursor:pointer;
+  font-size:13px;
+  font-family:inherit;
+  backdrop-filter:blur(6px);
+  transition:background .2s ease;
+}
+.censy-back-btn:hover{ background:rgba(0,0,0,.75); }
+.censy-back-btn svg{ fill:#ffffff; width:16px; height:16px; }
+
+#censy-x-profile-v6{ width: 100%; height: 100vh; margin: 0; position: relative; overflow: hidden; border-radius: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; --Z_PROF_BG: #000000; --Z_PROF_TEXT: #e7e9ea; --Z_PROF_MUTED: #71767b; --Z_PROF_BORDER: #2f3336; --Z_PROF_BLUE: #1d9bf0; --Z_PROF_HOVER: rgba(255, 255, 255, 0.05); background-color: var(--Z_PROF_BG); color: var(--Z_PROF_TEXT); border: none; box-shadow: none; display: flex; flex-direction: column; }#censy-x-profile-v6 .Tuan_scroll_area{ flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; }#censy-x-profile-v6 .Tuan_scroll_area::-webkit-scrollbar{ display: none; }#censy-x-profile-v6 .Sx_Header_Bg{ width: 100%; height: 110px; background-size: cover; background-position: center; background-color: #333; position: relative; }#censy-x-profile-v6 .Sx_Menu_Wrap{ position: absolute; top: 12px; right: 12px; z-index: 20; }#censy-x-profile-v6 .Sx_Menu_Btn{ width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; cursor: pointer; }#censy-x-profile-v6 .Sx_Menu_Btn svg{ fill: #fff; width: 20px; height: 20px; }#censy-x-profile-v6 .Z_Menu_Dropdown{ position: absolute; top: 40px; right: 0; background: var(--Z_PROF_BG); border: 1px solid var(--Z_PROF_BORDER); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 20; display: none; flex-direction: column; min-width: 180px; max-width: 220px; max-height: 70vh; overflow-y: auto; overflow-x: hidden; }#censy-x-profile-v6 .Z_Menu_Dropdown::-webkit-scrollbar{ width: 4px; }#censy-x-profile-v6 .Z_Menu_Dropdown::-webkit-scrollbar-thumb{ background: var(--Z_PROF_BORDER); border-radius: 2px; }#censy-x-profile-v6 .Z_Menu_Item{ padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--Z_PROF_BORDER); display: flex; align-items: flex-start; gap: 8px; color: var(--Z_PROF_TEXT); }#censy-x-profile-v6 .Z_Menu_Item:last-child{ border-bottom: none; }#censy-x-profile-v6 .Z_Menu_Item:hover{ background: var(--Z_PROF_HOVER); }#censy-x-profile-v6 .Z_Menu_Avatar{ width: 30px; height: 30px; border-radius: 50%; background-color: var(--Z_PROF_BORDER); background-size: cover; background-position: center; flex-shrink: 0; }#censy-x-profile-v6 .Z_Menu_Text{ flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }#censy-x-profile-v6 .Z_Menu_Name{ font-size: 14px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }#censy-x-profile-v6 .Z_Menu_Handle{ font-size: 12px; color: var(--Z_PROF_MUTED); word-break: break-all; margin-top: 2px; }#censy-x-profile-v6 .Sx_Profile_Info{ padding: 12px; position: relative; border-bottom: 1px solid var(--Z_PROF_BORDER); }#censy-x-profile-v6 .Sx_Avatar_Wrap{ width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--Z_PROF_BG); background-size: cover; background-position: center; background-color: #555; position: absolute; top: -32px; left: 12px; }#censy-x-profile-v6 .Sx_Action_Row{ display: flex; justify-content: flex-end; height: 36px; margin-bottom: 8px; }#censy-x-profile-v6 .Sx_Edit_Btn{ padding: 0 16px; height: 32px; border-radius: 999px; font-weight: bold; font-size: 13px; border: 1px solid var(--Z_PROF_MUTED); background: transparent; color: var(--Z_PROF_TEXT); cursor: pointer; display: flex; align-items: center; justify-content: center; }#censy-x-profile-v6 .Sx_Name_Block{ margin-bottom: 8px; }#censy-x-profile-v6 .Sx_Name{ font-weight: bold; font-size: 18px; line-height: 1.2; display: flex; align-items: center; gap: 4px; }#censy-x-profile-v6 .Sx_Handle{ color: var(--Z_PROF_MUTED); font-size: 13px; }#censy-x-profile-v6 .Sx_Bio{ font-size: 13px; line-height: 1.4; margin-bottom: 10px; white-space: pre-wrap; }#censy-x-profile-v6 .Sx_Meta_Row{ display: flex; flex-wrap: wrap; gap: 12px; color: var(--Z_PROF_MUTED); font-size: 12px; margin-bottom: 10px; }#censy-x-profile-v6 .Sx_Meta_Item{ display: flex; align-items: center; gap: 4px; }#censy-x-profile-v6 .Sx_Meta_Item svg{ fill: var(--Z_PROF_MUTED); width: 14px; height: 14px; }#censy-x-profile-v6 .Sx_Stats{ display: flex; gap: 16px; font-size: 13px; color: var(--Z_PROF_MUTED); }#censy-x-profile-v6 .Sx_Stats strong{ color: var(--Z_PROF_TEXT); font-weight: bold; }#censy-x-profile-v6 .Mg_Post_List{ display: flex; flex-direction: column; padding-bottom: 20px;}#censy-x-profile-v6 .Mg_Post_Wrapper{ border-bottom: 1px solid var(--Z_PROF_BORDER); }#censy-x-profile-v6 .Mg_Post{ padding: 12px; display: flex; gap: 10px; }#censy-x-profile-v6 .Mg_Post_Avatar{ width: 36px; height: 36px; border-radius: 50%; background-size: cover; background-position: center; flex-shrink: 0; background-color: #555; }#censy-x-profile-v6 .Mg_Post_Body{ flex: 1; min-width: 0; }#censy-x-profile-v6 .Mg_Post_Header{ display: flex; align-items: baseline; gap: 4px; margin-bottom: 2px; }#censy-x-profile-v6 .Mg_Post_Name{ font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }#censy-x-profile-v6 .Mg_Post_Handle{ color: var(--Z_PROF_MUTED); font-size: 13px; }#censy-x-profile-v6 .Mg_Post_Text{ font-size: 14px; line-height: 1.4; margin-bottom: 8px; word-break: break-word; white-space: pre-wrap; }#censy-x-profile-v6 .Mg_Post_Media{ margin-bottom: 8px; }#censy-x-profile-v6 .Mg_Media_Img{ width: 100%; min-height: 120px; border-radius: 12px; border: 1px solid var(--Z_PROF_BORDER); background: var(--Z_PROF_HOVER); display: flex; justify-content: center; align-items: center; color: var(--Z_PROF_BLUE); font-size: 13px; font-weight: bold; padding: 16px; box-sizing: border-box; text-align: center; }#censy-x-profile-v6 .Mg_Media_Link{ border: 1px solid var(--Z_PROF_BORDER); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; }#censy-x-profile-v6 .Mg_Link_Img{ height: 100px; background: var(--Z_PROF_HOVER); display: flex; justify-content: center; align-items: center; border-bottom: 1px solid var(--Z_PROF_BORDER); }#censy-x-profile-v6 .Mg_Link_Img svg{ fill: var(--Z_PROF_MUTED); width: 32px; height: 32px; }#censy-x-profile-v6 .Mg_Link_Info{ padding: 8px; background: var(--Z_PROF_BG); }#censy-x-profile-v6 .Mg_Link_Title{ font-size: 13px; color: var(--Z_PROF_TEXT); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }#censy-x-profile-v6 .Mg_Link_Desc{ font-size: 12px; color: var(--Z_PROF_MUTED); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }#censy-x-profile-v6 .Mg_Media_Music{ border: 1px solid var(--Z_PROF_BORDER); border-radius: 12px; padding: 10px; display: flex; align-items: center; gap: 10px; background: var(--Z_PROF_HOVER); }#censy-x-profile-v6 .Mg_Music_Cover{ width: 48px; height: 48px; border-radius: 8px; background: #333; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }#censy-x-profile-v6 .Mg_Music_Cover svg{ fill: #fff; width: 24px; height: 24px; }#censy-x-profile-v6 .Mg_Music_Info{ flex: 1; min-width: 0; }#censy-x-profile-v6 .Mg_Music_Title{ font-size: 13px; font-weight: bold; color: var(--Z_PROF_TEXT); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }#censy-x-profile-v6 .Mg_Music_Artist{ font-size: 12px; color: var(--Z_PROF_MUTED); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }#censy-x-profile-v6 .Mg_Music_Play{ width: 28px; height: 28px; border-radius: 50%; background: var(--Z_PROF_BLUE); display: flex; justify-content: center; align-items: center; flex-shrink: 0; }#censy-x-profile-v6 .Mg_Music_Play svg{ fill: #fff; width: 14px; height: 14px; margin-left: 2px; }#censy-x-profile-v6 .Mg_Post_Actions{ display: flex; justify-content: space-between; color: var(--Z_PROF_MUTED); max-width: 240px; }#censy-x-profile-v6 .Mg_Action_Icon{ display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }#censy-x-profile-v6 .Mg_Action_Icon svg{ fill: var(--Z_PROF_MUTED); width: 16px; height: 16px; }#censy-x-profile-v6 /* 评论区样式 */
+.Mm_comment_area{ display: none; padding: 0 12px 12px 12px; border-top: 1px dashed var(--Z_PROF_BORDER); margin-top: 4px; padding-top: 12px; }#censy-x-profile-v6 .Mm_comment_list{ display: flex; flex-direction: column; gap: 10px; }#censy-x-profile-v6 .Mm_single_comment{ display: flex; gap: 8px; align-items: flex-start; }#censy-x-profile-v6 .Mm_single_comment .c-avatar{ width: 24px; height: 24px; border-radius: 50%; background: var(--Z_PROF_BORDER); background-size: cover; background-position: center; flex-shrink: 0; }#censy-x-profile-v6 .Mm_single_comment .c-info{ flex: 1; display: flex; flex-direction: column; background: var(--Z_PROF_HOVER); padding: 8px 10px; border-radius: 0 12px 12px 12px; }#censy-x-profile-v6 .Mm_single_comment .c-name{ font-weight: bold; font-size: 12px; color: var(--Z_PROF_TEXT); }#censy-x-profile-v6 .Mm_single_comment .c-text{ font-size: 13px; color: var(--Z_PROF_MUTED); word-break: break-word; margin-top: 2px; }#censy-x-profile-v6 .Mm_comment_input_box{ display: flex; gap: 6px; align-items: center; margin-top: 12px; }#censy-x-profile-v6 .Mm_comment_input_box input{ flex: 1; background: var(--Z_PROF_HOVER); border: 1px solid var(--Z_PROF_BORDER); padding: 8px 12px; border-radius: 999px; color: var(--Z_PROF_TEXT); outline: none; font-size: 12px; min-width: 0; box-sizing: border-box;}#censy-x-profile-v6 .Mm_comment_input_box button{ background: var(--Z_PROF_BLUE); color: white; border: none; padding: 6px 14px; border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 12px; flex-shrink: 0; }
+
+/* ===== 推特模拟器组件样式 ===== */
+#censy-x-simulator-v2{ width: 100%; height: 100vh; margin: 0; position: relative; overflow: hidden; border-radius: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; transition: all 0.3s ease; --Z_bg_color: #ffffff; --Z_text_main: #0f1419; --Z_text_muted: #536471; --Z_border: #eff3f4; --Z_twitter_blue: #1d9bf0; --Z_hover_bg: rgba(15, 20, 25, 0.1); --Z_red: #f91880; background-color: var(--Z_bg_color); color: var(--Z_text_main); border: none; box-shadow: none; }#censy-x-simulator-v2.censy-dark-mode{ --Z_bg_color: #000000; --Z_text_main: #e7e9ea; --Z_text_muted: #71767b; --Z_border: #2f3336; --Z_hover_bg: rgba(255, 255, 255, 0.1); }#censy-x-simulator-v2 .cold_tank_header{ height: 48px; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--Z_border); position: absolute; top: 0; left: 0; right: 0; background: var(--Z_bg_color); z-index: 10; }#censy-x-simulator-v2 .cold_tank_header .avatar-box{ width: 28px; height: 28px; border-radius: 50%; cursor: pointer; background-size: cover; background-position: center; background-color: var(--Z_hover_bg); }#censy-x-simulator-v2 .cold_tank_header svg{ fill: var(--Z_text_main); cursor: pointer; }#censy-x-simulator-v2 .Tuan_init_main{ position: absolute; top: 49px; bottom: 49px; left: 0; right: 0; overflow-y: auto; overflow-x: hidden; }#censy-x-simulator-v2 .Tuan_init_main::-webkit-scrollbar{ display: none; }#censy-x-simulator-v2 .Cmtt_post_time{ color: var(--Z_text_muted); font-size: 12px; margin-left: 4px; white-space: nowrap; }#censy-x-simulator-v2 .Z_CONFIG_nav{ height: 48px; position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--Z_border); background: var(--Z_bg_color); z-index: 10; }#censy-x-simulator-v2 .Z_CONFIG_nav .nav-btn{ flex: 1; display: flex; justify-content: center; align-items: center; height: 100%; cursor: pointer; position: relative; }#censy-x-simulator-v2 .Z_CONFIG_nav .nav-btn svg{ fill: var(--Z_text_muted); width: 22px; height: 22px; transition: fill 0.2s; }#censy-x-simulator-v2 .Z_CONFIG_nav .nav-btn.active svg{ fill: var(--Z_twitter_blue); }#censy-x-simulator-v2 .Z_CONFIG_nav .nav-btn.active::after{ content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 20px; height: 3px; background-color: var(--Z_twitter_blue); border-radius: 3px; }#censy-x-simulator-v2 .Sx_compose_btn{ position: absolute; right: 16px; bottom: 64px; width: 48px; height: 48px; background-color: var(--Z_twitter_blue); border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(29, 155, 240, 0.4); z-index: 20; }#censy-x-simulator-v2 .Sx_compose_btn svg{ fill: #fff; width: 20px; height: 20px; }#censy-x-simulator-v2 .Cmtt_post{ padding: 10px 12px; border-bottom: 1px solid var(--Z_border); display: flex; gap: 10px; }#censy-x-simulator-v2 .Cmtt_post_avatar{ width: 36px; height: 36px; border-radius: 50%; background-size: cover; background-position: center; flex-shrink: 0; background-color: var(--Z_hover_bg); }#censy-x-simulator-v2 .Cmtt_post_content{ flex: 1; min-width: 0; }#censy-x-simulator-v2 .Cmtt_post_header{ display: flex; align-items: center; gap: 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }#censy-x-simulator-v2 .Cmtt_post_name{ font-weight: bold; font-size: 14px; }#censy-x-simulator-v2 .Cmtt_post_id{ color: var(--Z_text_muted); font-size: 13px; }#censy-x-simulator-v2 .blue_tick{ fill: var(--Z_twitter_blue); width: 14px; height: 14px; }#censy-x-simulator-v2 .Cmtt_post_text{ font-size: 14px; line-height: 18px; margin-bottom: 8px; white-space: pre-wrap; word-wrap: break-word; }#censy-x-simulator-v2 .Cmtt_post_imgbox{ width: 100%; min-height: 120px; border-radius: 12px; border: 1px solid var(--Z_border); background-color: var(--Z_hover_bg); display: flex; justify-content: center; align-items: center; padding: 16px; box-sizing: border-box; text-align: center; color: var(--Z_twitter_blue); font-size: 13px; margin-bottom: 8px; overflow: hidden; font-weight: bold; }#censy-x-simulator-v2 .Cmtt_post_actions{ display: flex; justify-content: space-between; color: var(--Z_text_muted); padding-right: 10px; }#censy-x-simulator-v2 .Cmtt_action_item{ display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }#censy-x-simulator-v2 .Cmtt_action_item svg{ fill: var(--Z_text_muted); width: 16px; height: 16px; }#censy-x-simulator-v2 .Cmtt_action_item.liked svg{ fill: var(--Z_red); }#censy-x-simulator-v2 .Cmtt_action_item.liked span{ color: var(--Z_red); }#censy-x-simulator-v2 .Mm_comment_area{ margin-top: 8px; border-top: 1px dashed var(--Z_border); padding-top: 8px; display: none; }#censy-x-simulator-v2 .Mm_single_comment{ display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-start; }#censy-x-simulator-v2 .Mm_single_comment .c-avatar{ width: 24px; height: 24px; border-radius: 50%; background: var(--Z_border); background-size: cover; background-position: center; flex-shrink: 0; }#censy-x-simulator-v2 .Mm_single_comment .c-info{ flex: 1; display: flex; flex-direction: column; }#censy-x-simulator-v2 .Mm_single_comment .c-name{ font-weight: bold; font-size: 12px; color: var(--Z_text_main); }#censy-x-simulator-v2 .Mm_single_comment .c-text{ font-size: 13px; color: var(--Z_text_muted); word-break: break-all; margin-top: 2px; }#censy-x-simulator-v2 .Mm_comment_input_box{ display: flex; gap: 6px; align-items: center; margin-top: 8px; }#censy-x-simulator-v2 .Mm_comment_input_box input{ flex: 1; background: var(--Z_hover_bg); border: none; padding: 6px 10px; border-radius: 999px; color: var(--Z_text_main); outline: none; font-size: 12px; min-width: 0; }#censy-x-simulator-v2 .Mm_comment_input_box button{ background: var(--Z_twitter_blue); color: white; border: none; padding: 4px 10px; border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 12px; flex-shrink: 0; }#censy-x-simulator-v2 .Ks_panel{ display: none; min-height: 100%; padding-bottom: 20px; }#censy-x-simulator-v2 .Ks_panel.active{ display: block; }#censy-x-simulator-v2 .Mg_trend_item{ padding: 10px 12px; border-bottom: 1px solid var(--Z_border); cursor: pointer; }#censy-x-simulator-v2 .Mg_trend_category{ color: var(--Z_text_muted); font-size: 12px; margin-bottom: 2px; }#censy-x-simulator-v2 .Mg_trend_title{ font-weight: bold; font-size: 14px; margin-bottom: 2px; }#censy-x-simulator-v2 .Mg_trend_count{ color: var(--Z_text_muted); font-size: 12px; }#censy-x-simulator-v2 .Tt_notify_item{ padding: 12px; border-bottom: 1px solid var(--Z_border); display: flex; gap: 10px; align-items: flex-start; }#censy-x-simulator-v2 .Dm_item{ padding: 12px; border-bottom: 1px solid var(--Z_border); display: flex; gap: 10px; cursor: pointer; }#censy-x-simulator-v2 .Dm_item:hover{ background-color: var(--Z_hover_bg); }#censy-x-simulator-v2 .Dm_info{ flex: 1; min-width: 0; }#censy-x-simulator-v2 .Dm_name_row{ display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }#censy-x-simulator-v2 .Dm_name_row .name{ font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }#censy-x-simulator-v2 .Dm_name_row .handle{ color: var(--Z_text_muted); font-size: 12px; white-space: nowrap; }#censy-x-simulator-v2 .Dm_preview{ color: var(--Z_text_muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }#censy-x-simulator-v2 /* [Censy修改: 增加了 overflow-x: hidden; 强制斩断X轴防止发帖页左右滑动] */
+.CENSY_CORE_COMPOSE{ position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--Z_bg_color); z-index: 50; display: none; flex-direction: column; overflow-x: hidden; }#censy-x-simulator-v2 .compose_header{ height: 48px; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--Z_border); }#censy-x-simulator-v2 .compose_header button.cancel{ background: none; border: none; color: var(--Z_text_main); font-size: 14px; cursor: pointer; }#censy-x-simulator-v2 .compose_header button.send{ background: var(--Z_twitter_blue); color: white; border: none; padding: 4px 12px; border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 13px; }#censy-x-simulator-v2 .compose_body{ padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }#censy-x-simulator-v2 /* [Censy修改: 增加了 box-sizing: border-box; 修复输入框100%宽度撑破父级导致的溢出问题] */
+.compose_body input, #censy-x-simulator-v2 .compose_body textarea{ width: 100%; background: transparent; border: none; color: var(--Z_text_main); outline: none; font-family: inherit; box-sizing: border-box; }#censy-x-simulator-v2 .compose_body input{ font-size: 16px; font-weight: bold; }#censy-x-simulator-v2 .compose_body textarea{ font-size: 14px; resize: none; height: 100px; flex-shrink: 0; }#censy-x-simulator-v2 .compose_add_img{ width: 48px; height: 48px; border-radius: 8px; border: 1px dashed var(--Z_twitter_blue); display: flex; justify-content: center; align-items: center; cursor: pointer; flex-shrink: 0; }#censy-x-simulator-v2 .compose_add_img svg{ fill: var(--Z_twitter_blue); width: 20px; height: 20px; }#censy-x-simulator-v2 .CENSY_CORE_MODAL{ position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 100; display: none; justify-content: center; align-items: center; }#censy-x-simulator-v2 .modal_content{ background: var(--Z_bg_color); width: 85%; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: 1px solid rgba(128,128,128,0.2); }#censy-x-simulator-v2 .modal_content input{ width: 100%; background: var(--Z_hover_bg); border: 1px solid var(--Z_border); padding: 8px; border-radius: 6px; color: var(--Z_text_main); outline: none; font-size: 13px; box-sizing: border-box; }#censy-x-simulator-v2 .modal_actions{ display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }#censy-x-simulator-v2 .modal_actions button{ padding: 6px 12px; border-radius: 999px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; }#censy-x-simulator-v2 .modal_actions .btn-no{ background: transparent; color: var(--Z_text_muted); }#censy-x-simulator-v2 .modal_actions .btn-ok{ background: var(--Z_twitter_blue); color: white; }#censy-x-simulator-v2 .toast_msg{ position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(29, 155, 240, 0.9); color: white; padding: 8px 16px; border-radius: 999px; font-size: 13px; z-index: 200; display: none; font-weight: bold; }#censy-x-simulator-v2 .CENSY_CORE_DM_DETAIL{ position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--Z_bg_color); z-index: 60; display: none; flex-direction: column; }#censy-x-simulator-v2 .dm_detail_header{ height: 48px; border-bottom: 1px solid var(--Z_border); display: flex; justify-content: space-between; align-items: center; padding: 0 12px; flex-shrink: 0; }#censy-x-simulator-v2 .dm_header_left{ display: flex; align-items: center; gap: 10px; }#censy-x-simulator-v2 .dm_header_left svg{ fill: var(--Z_text_main); width: 20px; height: 20px; cursor: pointer; }#censy-x-simulator-v2 .dm_detail_avatar{ width: 30px; height: 30px; border-radius: 50%; background-size: cover; background-position: center; background-color: var(--Z_hover_bg); }#censy-x-simulator-v2 .dm_detail_name{ font-weight: bold; font-size: 15px; display: flex; flex-direction: column; line-height: 1.1; }#censy-x-simulator-v2 .dm_detail_name span{ font-size: 11px; color: var(--Z_text_muted); font-weight: normal; }#censy-x-simulator-v2 .dm_header_right{ display: flex; gap: 16px; align-items: center; }#censy-x-simulator-v2 .dm_header_right svg{ fill: var(--Z_text_muted); width: 22px; height: 22px; opacity: 0.7; }#censy-x-simulator-v2 .dm_detail_body{ flex: 1; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; }#censy-x-simulator-v2 .dm_message_bubble{ max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--Z_hover_bg); color: var(--Z_text_main); font-size: 14px; line-height: 1.4; align-self: flex-start; word-break: break-word; }#censy-x-simulator-v2 .dm_detail_footer{ height: 56px; border-top: 1px solid var(--Z_border); padding: 0 12px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; background: var(--Z_bg_color); }#censy-x-simulator-v2 .dm_input_wrapper{ flex: 1; background: var(--Z_hover_bg); border-radius: 20px; display: flex; align-items: center; padding: 0 12px; height: 36px; }#censy-x-simulator-v2 .dm_input_wrapper input{ flex: 1; background: transparent; border: none; outline: none; color: var(--Z_text_main); font-size: 14px; }#censy-x-simulator-v2 .dm_send_btn{ fill: var(--Z_twitter_blue); width: 24px; height: 24px; cursor: pointer; flex-shrink: 0; }
+
+/* ============================================================
+   1. 合并层：主题变量 / 响应式布局 / 桌面端模板（test.html 风格）
+   ============================================================ */
+
+/* ---- 主题补充变量（沿用 x.html 的 --Z_* 体系，深浅切换只改一处） ---- */
+#censy-x-simulator-v2{
+  --X_card:#f7f9f9;
+  --X_card_hover:#eff1f3;
+  --X_search_bg:#eff3f4;
+  --X_text_soft:#333639;
+  --X_retweet:#00ba7c;
+  --X_like:#f91880;
+}
+#censy-x-simulator-v2.censy-dark-mode{
+  --X_card:#16181c;
+  --X_card_hover:#1d1f23;
+  --X_search_bg:#202327;
+  --X_text_soft:#d6d9db;
+}
+
+/* ---- 根容器：一套 DOM，两种布局 ---- */
+#censy-x-simulator-v2.x-app{
+  display:flex;
+  width:100%;
+  max-width:600px;
+  height:100vh;
+  height:100dvh;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  border-radius:0;
+  background-color:var(--Z_bg_color);
+  color:var(--Z_text_main);
+  font-family:var(--font-ui);
+  border-left:1px solid transparent;
+  border-right:1px solid transparent;
+  transition:background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+@media (min-width:640px) and (max-width:1023.98px){
+  #censy-x-simulator-v2.x-app{ border-left-color:var(--Z_border); border-right-color:var(--Z_border); }
+}
+
+/* 中间列（桌面端夹在侧栏与右栏之间；移动端独占整屏） */
+.x-center{
+  flex:1 1 auto; min-width:0; height:100%;
+  position:relative; display:flex; flex-direction:column;
+}
+
+/* 时间线视图：flex 纵向布局（移动端：顶栏 / 内容 / 底栏），替代原来的绝对定位 */
+#view-timeline.censy-view{
+  width:100%; height:100%; min-height:0;
+  position:relative;
+  display:flex; flex-direction:column;
+}
+/* 个人主页视图：占满中间列 */
+#view-profile.censy-view{ width:100%; height:100%; position:relative; overflow:hidden; }
+#censy-x-simulator-v2 #censy-x-profile-v6{ width:100%; height:100%; font-family:var(--font-ui); }
+
+#censy-x-simulator-v2 .cold_tank_header{
+  position:relative; top:auto; left:auto; right:auto;
+  flex:0 0 48px; height:48px;
+  transition:background-color .25s ease, border-color .25s ease;
+}
+#censy-x-simulator-v2 .Tuan_init_main{
+  position:relative; top:auto; bottom:auto; left:auto; right:auto;
+  flex:1 1 auto; min-height:0;
+}
+#censy-x-simulator-v2 .Z_CONFIG_nav{
+  position:relative; bottom:auto; left:auto; right:auto;
+  flex:0 0 48px; height:48px;
+  transition:background-color .25s ease, border-color .25s ease;
+}
+
+/* ---- 桌面端专属元素：移动端隐藏 ---- */
+.x-sidebar, .x-rightbar, .x-main-header, .x-tabs{ display:none; }
+
+/* ---- 字体统一（手机端与电脑端均为 test.html 的字体） ---- */
+#censy-x-simulator-v2 .Cmtt_post_text{ font-family:var(--font-text); font-size:14.5px; line-height:1.65; letter-spacing:.1px; }
+#censy-x-simulator-v2 .Cmtt_post_imgbox{ font-family:var(--font-text); font-weight:500; line-height:1.6; }
+#censy-x-simulator-v2 .Cmtt_post_name{ font-family:var(--font-ui); }
+#censy-x-simulator-v2 .Mm_single_comment .c-text{ font-family:var(--font-text); }
+#censy-x-simulator-v2 .dm_message_bubble{ font-family:var(--font-text); font-size:14.5px; line-height:1.6; }
+/* 私信详情：同一联系人的多条消息，每条一个气泡 + 时间/发信账号 */
+#censy-x-simulator-v2 .dm_msg_row{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:100%; }
+#censy-x-simulator-v2 .dm_msg_row .dm_message_bubble{ max-width:80%; }
+#censy-x-simulator-v2 .compose_body textarea{ font-family:var(--font-text); }
+#censy-x-simulator-v2 .compose_body input{ font-family:var(--font-ui); }
+#censy-x-profile-v6 .Mg_Post_Text{ font-family:var(--font-text); font-size:14.5px; line-height:1.65; }
+#censy-x-profile-v6 .Sx_Bio{ font-family:var(--font-text); font-size:13.5px; line-height:1.55; }
+#censy-x-profile-v6 .Mm_single_comment .c-text{ font-family:var(--font-text); }
+#censy-x-profile-v6 .Sx_Name{ font-family:var(--font-ui); }
+
+/* ---- 时间线评论/回复区：改用 class 控制显隐 ---- */
+#censy-x-simulator-v2 .Mm_comment_area.x-open{ display:block; }
+#censy-x-profile-v6 .Mm_comment_area.x-open{ display:block; }
+
+/* ---- 通知条目：用 class 代替原内联样式 ---- */
+#censy-x-simulator-v2 .Tt_notify_body{ flex:1; min-width:0; }
+#censy-x-simulator-v2 .Tt_notify_title{ font-weight:700; font-size:14px; margin-bottom:4px; color:var(--Z_text_main); }
+#censy-x-simulator-v2 .Tt_notify_text{ font-size:13px; color:var(--Z_text_muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#censy-x-simulator-v2 .Tt_notify_item .Cmtt_post_avatar{ width:32px; height:32px; }
+
+/* ---- 空状态 ---- */
+.x-empty{ padding:24px 16px; text-align:center; color:var(--Z_text_muted); font-size:13px; }
+
+/* ============================================================
+   2. 个人主页：深浅主题适配（原 x.html 仅深色）
+   ============================================================ */
+#censy-x-simulator-v2.censy-dark-mode #censy-x-profile-v6{
+  --Z_PROF_BG:#000000; --Z_PROF_TEXT:#e7e9ea; --Z_PROF_MUTED:#71767b;
+  --Z_PROF_BORDER:#2f3336; --Z_PROF_HOVER:rgba(255,255,255,.05);
+}
+#censy-x-simulator-v2:not(.censy-dark-mode) #censy-x-profile-v6{
+  --Z_PROF_BG:#ffffff; --Z_PROF_TEXT:#0f1419; --Z_PROF_MUTED:#536471;
+  --Z_PROF_BORDER:#eff3f4; --Z_PROF_HOVER:rgba(15,20,25,.06);
+}
+/* 「编辑个人资料」：自己的账号为实心按钮（不用内联样式，随主题变化） */
+#censy-x-profile-v6 .Sx_Edit_Btn.is-self{
+  background:var(--Z_PROF_TEXT);
+  color:var(--Z_PROF_BG);
+  border-color:transparent;
+}
+/* 账号切换菜单：当前查看的账号高亮 */
+#censy-x-profile-v6 .Z_Menu_Item.is-active{ background:var(--Z_PROF_HOVER); }
+
+/* ============================================================
+   3. 桌面端（≥1024px）：test.html 的三栏模板
+   ============================================================ */
+@media (min-width:1024px){
+  #censy-x-simulator-v2.x-app{ max-width:1280px; }
+  #censy-x-simulator-v2 .cold_tank_header,
+  #censy-x-simulator-v2 .Z_CONFIG_nav,
+  #censy-x-simulator-v2 #view-timeline .Sx_compose_btn{ display:none; }
+
+  .x-center{ border-right:1px solid var(--Z_border); }
+
+  /* 中间列顶部标题 + 标签 */
+  .x-main-header{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:12px 16px; flex-shrink:0;
+    border-bottom:1px solid var(--Z_border);
+  }
+  .x-main-header h1{ font-size:19px; font-weight:700; margin:0; line-height:1.2; }
+  .x-main-header .sub{ font-size:13px; color:var(--Z_text_muted); margin-top:2px; }
+  .x-tabs{ display:flex; border-bottom:1px solid var(--Z_border); flex-shrink:0; }
+  .x-tabs.x-hide{ display:none; }
+  .x-tab{
+    flex:1; text-align:center; padding:14px 0;
+    font-size:15px; color:var(--Z_text_muted);
+    cursor:pointer; position:relative; transition:background .2s;
+    user-select:none;
+  }
+  .x-tab:hover{ background:var(--Z_hover_bg); }
+  .x-tab.active{ color:var(--Z_text_main); font-weight:700; }
+  .x-tab.active::after{
+    content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:56px; height:4px; background:var(--Z_twitter_blue); border-radius:9999px;
+  }
+
+  /* 中间列滚动条（桌面端给一条细滚动条） */
+  #censy-x-simulator-v2 .Tuan_init_main::-webkit-scrollbar{ display:block; width:6px; }
+  #censy-x-simulator-v2 .Tuan_init_main::-webkit-scrollbar-thumb{ background:var(--Z_border); border-radius:3px; }
+  #censy-x-simulator-v2 #post-list-container{ padding-bottom:80px; }
+  #censy-x-simulator-v2 #trend-list-container{ padding-bottom:80px; }
+  #censy-x-simulator-v2 #notify-list-container{ padding-bottom:80px; }
+  #censy-x-simulator-v2 #dm-list-container{ padding-bottom:80px; }
+
+  .x-sidebar{
+    display:flex; flex-direction:column;
+    width:250px; flex-shrink:0; height:100%;
+    padding:8px 12px;
+    border-right:1px solid var(--Z_border);
+    overflow-y:auto;
+    scrollbar-width:none;
+  }
+  .x-sidebar::-webkit-scrollbar{ display:none; }
+
+  .x-rightbar{
+    display:block;
+    width:350px; flex-shrink:0; height:100%;
+    padding:8px 20px 40px;
+    overflow-y:auto;
+    scrollbar-width:none;
+  }
+  .x-rightbar::-webkit-scrollbar{ display:none; }
+}
+
+/* ---- 左侧栏 ---- */
+.x-logo{
+  width:48px; height:48px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:50%; cursor:pointer; transition:background .2s;
+}
+.x-logo:hover{ background:var(--Z_hover_bg); }
+.x-logo svg{ width:28px; height:28px; fill:var(--Z_text_main); }
+.x-nav{ display:flex; flex-direction:column; gap:2px; margin-top:4px; }
+.x-nav-item{
+  display:flex; align-items:center; gap:16px;
+  padding:12px; border-radius:9999px;
+  font-size:18px; font-weight:600; color:var(--Z_text_main);
+  cursor:pointer; transition:background .2s; white-space:nowrap;
+  user-select:none;
+}
+.x-nav-item:hover{ background:var(--Z_hover_bg); }
+.x-nav-item.active{ font-weight:700; }
+.x-nav-item svg{ width:24px; height:24px; fill:var(--Z_text_main); flex-shrink:0; }
+.x-nav-item .badge{
+  margin-left:auto; background:var(--Z_twitter_blue); color:#fff;
+  font-size:12px; font-weight:700; border-radius:9999px; padding:2px 8px;
+}
+.x-post-btn{
+  margin-top:12px; padding:14px;
+  background:var(--Z_twitter_blue); color:#fff;
+  font-weight:700; font-size:16px; font-family:inherit;
+  border:none; border-radius:9999px; cursor:pointer; transition:background .2s;
+}
+.x-post-btn:hover{ background:#1a8cd8; }
+.x-side-bottom{ margin-top:auto; padding-top:12px; display:flex; flex-direction:column; gap:2px; }
+.x-theme-btn{
+  display:flex; align-items:center; gap:14px;
+  padding:10px 12px; border-radius:9999px;
+  border:none; background:transparent;
+  color:var(--Z_text_main); font-size:15px; font-weight:500; font-family:inherit;
+  cursor:pointer; transition:background .2s;
+}
+.x-theme-btn:hover{ background:var(--Z_hover_bg); }
+.x-theme-btn svg{ width:22px; height:22px; fill:var(--Z_text_main); flex-shrink:0; }
+.x-side-profile{
+  display:flex; align-items:center; gap:12px;
+  padding:10px 12px; border-radius:9999px; cursor:pointer;
+  transition:background .2s;
+}
+.x-side-profile:hover{ background:var(--Z_hover_bg); }
+.x-side-profile img{
+  width:40px; height:40px; border-radius:50%; object-fit:cover;
+  background:var(--Z_border); flex-shrink:0;
+}
+.x-side-profile .names{ min-width:0; line-height:1.25; }
+.x-side-profile .n{ font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.x-side-profile .id{ color:var(--Z_text_muted); font-size:14px; }
+
+/* ---- 右侧栏 ---- */
+.x-search{ position:sticky; top:0; background:var(--Z_bg_color); padding:8px 0; z-index:5; }
+.x-search-box{
+  display:flex; align-items:center; gap:12px;
+  background:var(--X_search_bg); border-radius:9999px;
+  padding:11px 18px; color:var(--Z_text_muted);
+}
+.x-search-box svg{ width:18px; height:18px; fill:var(--Z_text_muted); flex-shrink:0; }
+.x-search-box input{
+  background:transparent; border:none; outline:none;
+  color:var(--Z_text_main); font-size:15px; flex:1; min-width:0; font-family:inherit;
+}
+.x-search-box input::placeholder{ color:var(--Z_text_muted); }
+.x-card{ background:var(--X_card); border-radius:16px; margin-top:16px; overflow:hidden; }
+.x-card h3{ font-size:19px; font-weight:800; padding:12px 16px 6px; margin:0; }
+.x-card-more{
+  display:block; padding:12px 16px;
+  font-size:14px; color:var(--Z_twitter_blue); cursor:pointer;
+  transition:background .15s;
+}
+.x-card-more:hover{ background:var(--X_card_hover); }
+#censy-x-simulator-v2 .x-rightbar .Mg_trend_item{ padding:10px 16px; border-bottom:none; transition:background .15s; }
+#censy-x-simulator-v2 .x-rightbar .Tt_notify_item{ padding:10px 16px; border-bottom:none; transition:background .15s; }
+#censy-x-simulator-v2 .x-rightbar .Dm_item{ padding:10px 16px; border-bottom:none; transition:background .15s; }
+#censy-x-simulator-v2 .x-rightbar .Mg_trend_item:hover,
+#censy-x-simulator-v2 .x-rightbar .Tt_notify_item:hover,
+#censy-x-simulator-v2 .x-rightbar .Dm_item:hover{ background:var(--X_card_hover); }
+#censy-x-simulator-v2 .x-rightbar .Tt_notify_item{ align-items:flex-start; }
+#censy-x-simulator-v2 .x-rightbar .Tt_notify_item .Cmtt_post_avatar{ width:32px; height:32px; }
+#censy-x-simulator-v2 .x-rightbar .Dm_item .Cmtt_post_avatar{ width:40px; height:40px; }
+
+/* ---- 桌面端帖子流（test.html 结构） ---- */
+#censy-x-simulator-v2 .post{
+  display:flex; gap:12px;
+  padding:14px 16px;
+  border-bottom:1px solid var(--Z_border);
+  transition:background .15s;
+  cursor:pointer;
+}
+#censy-x-simulator-v2 .post:hover{ background:var(--Z_hover_bg); }
+#censy-x-simulator-v2 .post .ava{
+  width:48px; height:48px; border-radius:50%; object-fit:cover;
+  flex-shrink:0; background:var(--Z_border);
+}
+#censy-x-simulator-v2 .post .body{ flex:1; min-width:0; }
+#censy-x-simulator-v2 .post .topline{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+#censy-x-simulator-v2 .post .name{ font-weight:700; font-size:15px; }
+#censy-x-simulator-v2 .post .id,
+#censy-x-simulator-v2 .post .dot,
+#censy-x-simulator-v2 .post .time{ color:var(--Z_text_muted); font-size:14px; }
+#censy-x-simulator-v2 .post .more{
+  margin-left:auto; color:var(--Z_text_muted);
+  width:22px; height:22px; cursor:pointer; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .15s;
+}
+#censy-x-simulator-v2 .post .more:hover{ color:var(--Z_twitter_blue); background:rgba(29,155,240,.12); }
+#censy-x-simulator-v2 .post .txt{
+  margin-top:2px;
+  font-size:15px; line-height:1.62;
+  font-family:var(--font-text);
+  letter-spacing:.2px;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+#censy-x-simulator-v2 .post .media{
+  margin-top:12px;
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid var(--Z_border);
+}
+#censy-x-simulator-v2 .post .media .cap{
+  padding:12px 14px;
+  font-size:13.5px;
+  color:var(--X_text_soft);
+  background:var(--X_card);
+  font-family:var(--font-text);
+  line-height:1.6;
+}
+/* test.html 的角色名：渐变虚化，悬停完整显示 */
+#censy-x-simulator-v2 .mask-name{
+  font-size:0; position:relative; display:inline-flex; align-items:center;
+}
+#censy-x-simulator-v2 .mask-name::before{
+  content:attr(data-name);
+  font-size:15px; font-weight:900; letter-spacing:2px;
+  color:var(--Z_text_main);
+  -webkit-mask-image:linear-gradient(to right,#000 10%,transparent 92%);
+  mask-image:linear-gradient(to right,#000 10%,transparent 92%);
+  transition:all .4s;
+}
+html:not(.x-light) #censy-x-simulator-v2 .mask-name::before{
+  text-shadow:2px 2px 0 rgba(0,0,0,.8),-1px -1px 0 rgba(255,255,255,.2);
+}
+#censy-x-simulator-v2 .mask-name:hover::before{
+  -webkit-mask-image:linear-gradient(to right,#000 100%,#000 100%);
+  mask-image:linear-gradient(to right,#000 100%,#000 100%);
+}
+
+/* 桌面端评论区（test.html 的卡片式评论，复用 x.html 的评论数据） */
+#censy-x-simulator-v2 .post .Mm_comment_area{
+  display:block;
+  margin-top:12px;
+  padding:0;
+  border:1px solid var(--Z_border);
+  border-radius:14px;
+  background:var(--X_card);
+  overflow:hidden;
+}
+#censy-x-simulator-v2 .post .Mm_comment_list{ display:flex; flex-direction:column; gap:0; }
+#censy-x-simulator-v2 .post .Mm_single_comment{
+  display:flex; gap:10px; align-items:flex-start;
+  padding:10px 12px;
+  margin-bottom:0;
+}
+#censy-x-simulator-v2 .post .Mm_single_comment + .Mm_single_comment{ border-top:1px solid var(--Z_border); }
+#censy-x-simulator-v2 .post .Mm_single_comment .c-avatar{
+  width:32px; height:32px; border-radius:50%;
+  background-color:var(--Z_border); background-size:cover; background-position:center;
+  flex-shrink:0;
+}
+#censy-x-simulator-v2 .post .Mm_single_comment .c-info{ flex:1; min-width:0; }
+#censy-x-simulator-v2 .post .Mm_single_comment .c-name{
+  font-weight:700; font-size:13px; color:var(--Z_text_main);
+}
+#censy-x-simulator-v2 .post .Mm_single_comment .c-text{
+  font-size:14px; line-height:1.55; color:var(--X_text_soft);
+  font-family:var(--font-text); margin-top:1px; word-break:break-word;
+}
+#censy-x-simulator-v2 .post .Mm_comment_input_box{
+  display:none;
+  margin-top:0; padding:10px 12px; gap:8px;
+  border-top:1px solid var(--Z_border);
+}
+#censy-x-simulator-v2 .post .Mm_comment_input_box.x-open{ display:flex; }
+#censy-x-simulator-v2 .post .Mm_comment_input_box input{
+  flex:1; min-width:0;
+  background:var(--Z_bg_color); border:1px solid var(--Z_border);
+  padding:8px 14px; border-radius:999px;
+  color:var(--Z_text_main); outline:none;
+  font-size:13px; font-family:inherit;
+}
+#censy-x-simulator-v2 .post .Mm_comment_input_box button{
+  background:var(--Z_twitter_blue); color:#fff; border:none;
+  padding:7px 16px; border-radius:999px;
+  font-weight:700; font-size:13px; font-family:inherit;
+  cursor:pointer; flex-shrink:0;
+}
+
+/* 桌面端操作栏 */
+#censy-x-simulator-v2 .post .actions{
+  display:flex; justify-content:space-between;
+  margin-top:8px; max-width:420px; padding-right:8px;
+}
+#censy-x-simulator-v2 .post .act{
+  display:flex; align-items:center; gap:4px;
+  color:var(--Z_text_muted); font-size:13px;
+  cursor:pointer; border-radius:9999px; padding:4px 8px;
+  transition:all .15s;
+}
+#censy-x-simulator-v2 .post .act svg{ width:18px; height:18px; fill:var(--Z_text_muted); transition:fill .15s; }
+#censy-x-simulator-v2 .post .act:hover{ color:var(--Z_twitter_blue); }
+#censy-x-simulator-v2 .post .act:hover svg{ fill:var(--Z_twitter_blue); }
+#censy-x-simulator-v2 .post .act.rt:hover{ color:var(--X_retweet); }
+#censy-x-simulator-v2 .post .act.rt:hover svg{ fill:var(--X_retweet); }
+#censy-x-simulator-v2 .post .act.lk:hover{ color:var(--X_like); }
+#censy-x-simulator-v2 .post .act.lk:hover svg{ fill:var(--X_like); }
+#censy-x-simulator-v2 .post .act.lk.liked{ color:var(--X_like); }
+#censy-x-simulator-v2 .post .act.lk.liked svg{ fill:var(--X_like); }
+
+/* 桌面端：发帖面板 / 私信详情在中间列内全高浮层 */
+@media (min-width:1024px){
+  #censy-x-simulator-v2 #view-timeline .CENSY_CORE_COMPOSE .compose_body{ padding:16px; }
+  #censy-x-simulator-v2 #view-timeline .CENSY_CORE_COMPOSE .compose_body textarea{ height:160px; font-size:15px; }
+  #censy-x-simulator-v2 #view-timeline .dm_detail_body{ padding:20px 16px; }
+}
+
+/* ============================================================
+   4. 「编辑个人资料」弹窗（模仿 X 的圆角卡片风格，随深浅主题变化）
+   ============================================================ */
+#censy-x-simulator-v2 .Xweb_EP_Modal{
+  position:absolute; top:0; left:0; right:0; bottom:0; z-index:120;
+  display:none; align-items:center; justify-content:center;
+  padding:16px;
+  background:rgba(91,112,131,.4);
+}
+#censy-x-simulator-v2 .Xweb_EP_Modal.is-open{ display:flex; }
+#censy-x-simulator-v2 .Xweb_EP_Dialog{
+  width:min(520px, 100%);
+  max-height:100%;
+  display:flex; flex-direction:column;
+  background:var(--Z_bg_color);
+  color:var(--Z_text_main);
+  border:1px solid var(--Z_border);
+  border-radius:16px;
+  box-shadow:0 16px 48px rgba(0,0,0,.45);
+  overflow:hidden;
+  font-family:var(--font-ui);
+  animation:XwebEpIn .18s ease-out;
+}
+@keyframes XwebEpIn{
+  from{ opacity:0; transform:translateY(10px) scale(.98); }
+  to{ opacity:1; transform:none; }
+}
+#censy-x-simulator-v2 .Xweb_EP_Head{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px;
+  border-bottom:1px solid var(--Z_border);
+  flex-shrink:0;
+}
+#censy-x-simulator-v2 .Xweb_EP_Close{
+  width:34px; height:34px; border-radius:999px;
+  border:none; background:transparent; color:var(--Z_text_main);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:background .15s; flex-shrink:0;
+}
+#censy-x-simulator-v2 .Xweb_EP_Close:hover{ background:var(--Z_hover_bg); }
+#censy-x-simulator-v2 .Xweb_EP_Close svg{ width:19px; height:19px; fill:currentColor; }
+#censy-x-simulator-v2 .Xweb_EP_Title{ flex:1; font-size:17px; font-weight:700; letter-spacing:.2px; }
+#censy-x-simulator-v2 .Xweb_EP_Save{
+  height:34px; padding:0 18px; border-radius:999px; border:none;
+  background:var(--Z_twitter_blue); color:#fff;
+  font-family:var(--font-ui); font-size:14px; font-weight:700;
+  cursor:pointer; transition:filter .15s; flex-shrink:0;
+}
+#censy-x-simulator-v2 .Xweb_EP_Save:hover{ filter:brightness(1.08); }
+#censy-x-simulator-v2 .Xweb_EP_Save:active{ filter:brightness(.94); }
+#censy-x-simulator-v2 .Xweb_EP_Body{
+  padding:14px 16px 16px;
+  display:flex; flex-direction:column; gap:14px;
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+#censy-x-simulator-v2 .Xweb_EP_Hero{
+  display:flex; align-items:center; gap:12px;
+  padding:10px 12px;
+  border:1px solid var(--Z_border);
+  border-radius:12px;
+}
+#censy-x-simulator-v2 .Xweb_EP_Avatar{
+  width:52px; height:52px; border-radius:50%;
+  background-size:cover; background-position:center;
+  background-color:var(--Z_hover_bg);
+  flex-shrink:0;
+}
+#censy-x-simulator-v2 .Xweb_EP_AvatarPick{
+  position:relative; width:52px; height:52px; border-radius:50%; padding:0; border:none;
+  background:transparent; cursor:pointer; flex-shrink:0; overflow:hidden;
+}
+#censy-x-simulator-v2 .Xweb_EP_AvatarPick .Xweb_EP_Avatar{ width:100%; height:100%; display:block; }
+#censy-x-simulator-v2 .Xweb_EP_AvatarOverlay{
+  position:absolute; top:0; left:0; right:0; bottom:0;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.5); color:#fff; font-size:11px; font-weight:700;
+  opacity:0; transition:opacity .15s; pointer-events:none;
+}
+#censy-x-simulator-v2 .Xweb_EP_AvatarPick:hover .Xweb_EP_AvatarOverlay,
+#censy-x-simulator-v2 .Xweb_EP_AvatarPick:focus-visible .Xweb_EP_AvatarOverlay{ opacity:1; }
+#censy-x-simulator-v2 .Xweb_EP_AvatarBtn{
+  margin-left:auto; flex-shrink:0; align-self:center;
+  height:30px; padding:0 12px; border-radius:999px;
+  border:1px solid var(--Z_border); background:transparent; color:var(--Z_twitter_blue);
+  font-family:var(--font-ui); font-size:12px; font-weight:700; cursor:pointer;
+  transition:background .15s; white-space:nowrap;
+}
+#censy-x-simulator-v2 .Xweb_EP_AvatarBtn:hover{ background:var(--Z_hover_bg); }
+/* 主页背景图：仅查看 user 自己时显示可点击更换 */
+#censy-x-simulator-v2 #PROF_BG_V6.is-editable{ cursor:pointer; }
+#censy-x-simulator-v2 #PROF_BG_V6.is-editable::after{
+  content:'点击更换背景图';
+  position:absolute; right:12px; bottom:10px;
+  padding:4px 10px; border-radius:999px;
+  background:rgba(0,0,0,.55); color:#fff;
+  font-size:12px; font-weight:600; line-height:1.4;
+  opacity:0; transition:opacity .15s; pointer-events:none;
+}
+#censy-x-simulator-v2 #PROF_BG_V6.is-editable:hover::after{ opacity:1; }
+#censy-x-simulator-v2 .Xweb_EP_HeroText{ min-width:0; display:flex; flex-direction:column; gap:2px; flex:1; }
+#censy-x-simulator-v2 .Xweb_EP_HeroName{
+  font-size:15px; font-weight:700; line-height:1.25;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#censy-x-simulator-v2 .Xweb_EP_HeroSub{ font-size:12px; color:var(--Z_text_muted); }
+#censy-x-simulator-v2 .Xweb_EP_Field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+#censy-x-simulator-v2 .Xweb_EP_LabelRow{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+#censy-x-simulator-v2 .Xweb_EP_Label{ font-size:13px; font-weight:600; color:var(--Z_text_main); }
+#censy-x-simulator-v2 .Xweb_EP_Count{ font-size:12px; color:var(--Z_text_muted); font-variant-numeric:tabular-nums; }
+#censy-x-simulator-v2 .Xweb_EP_Box{
+  display:flex; align-items:center;
+  border:1px solid var(--Z_border);
+  border-radius:10px;
+  transition:border-color .15s, box-shadow .15s;
+}
+#censy-x-simulator-v2 .Xweb_EP_Box:focus-within{
+  border-color:var(--Z_twitter_blue);
+  box-shadow:0 0 0 1px var(--Z_twitter_blue);
+}
+#censy-x-simulator-v2 .Xweb_EP_Prefix{
+  padding-left:12px; font-size:14px; color:var(--Z_text_muted);
+  user-select:none; flex-shrink:0;
+}
+#censy-x-simulator-v2 .Xweb_EP_Input{
+  flex:1; min-width:0; width:100%;
+  border:none; outline:none; background:transparent;
+  color:var(--Z_text_main);
+  font-family:var(--font-ui); font-size:14px; line-height:1.5;
+  padding:10px 12px;
+}
+#censy-x-simulator-v2 .Xweb_EP_Box .Xweb_EP_Input{ padding-left:6px; }
+#censy-x-simulator-v2 .Xweb_EP_Textarea{
+  width:100%; display:block;
+  border:1px solid var(--Z_border); border-radius:10px;
+  outline:none; background:transparent;
+  color:var(--Z_text_main);
+  font-family:var(--font-ui); font-size:14px; line-height:1.5;
+  padding:10px 12px; min-height:76px; resize:vertical;
+  transition:border-color .15s, box-shadow .15s;
+}
+#censy-x-simulator-v2 .Xweb_EP_Textarea:focus{
+  border-color:var(--Z_twitter_blue);
+  box-shadow:0 0 0 1px var(--Z_twitter_blue);
+}
+#censy-x-simulator-v2 .Xweb_EP_Input::placeholder,
+#censy-x-simulator-v2 .Xweb_EP_Textarea::placeholder{ color:var(--Z_text_muted); opacity:.7; }
+#censy-x-simulator-v2 .Xweb_EP_Row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+#censy-x-simulator-v2 .Xweb_EP_Error{
+  display:none; margin:0 16px 14px; padding:8px 12px;
+  border-radius:10px;
+  background:rgba(244,33,46,.12); color:#f4212e;
+  font-size:12.5px; line-height:1.4;
+}
+#censy-x-simulator-v2 .Xweb_EP_Error.is-show{ display:block; }
+@media (max-width:430px){
+  #censy-x-simulator-v2 .Xweb_EP_Modal{ padding:10px; }
+  #censy-x-simulator-v2 .Xweb_EP_Row{ grid-template-columns:1fr; }
+}
+
+/* ============================================================
+   5. X 按钮「视角切换」下拉（同款账号菜单样式；桌面侧栏 / 手机顶栏两个入口）
+   ============================================================ */
+.Xweb_WM_Wrap{ position:relative; display:inline-flex; align-items:center; }
+.Xweb_WM_Wrap.is-desktop{ display:flex; }
+.Xweb_WM_Btn{ cursor:pointer; }
+#censy-x-simulator-v2 .Xweb_WM_Menu{
+  position:absolute; top:44px; left:0;
+  min-width:190px; max-width:240px; max-height:70vh; overflow-y:auto; overflow-x:hidden;
+  background:var(--Z_bg_color); color:var(--Z_text_main);
+  border:1px solid var(--Z_border);
+  border-radius:8px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
+  display:none; flex-direction:column; z-index:90;
+}
+#censy-x-simulator-v2 .Xweb_WM_Menu.is-open{ display:flex; }
+#censy-x-simulator-v2 .Xweb_WM_Wrap.is-mobile .Xweb_WM_Menu{ top:32px; left:-8px; }
+#censy-x-simulator-v2 .Xweb_WM_Item{
+  display:flex; align-items:flex-start; gap:8px;
+  padding:12px 16px; cursor:pointer;
+  border-bottom:1px solid var(--Z_border);
+  color:var(--Z_text_main);
+  transition:background .15s;
+}
+#censy-x-simulator-v2 .Xweb_WM_Item:hover{ background:var(--Z_hover_bg); }
+#censy-x-simulator-v2 .Xweb_WM_Item.is-active{
+  background:var(--Z_hover_bg);
+  box-shadow:inset 3px 0 0 var(--Z_twitter_blue);
+}
+#censy-x-simulator-v2 .Xweb_WM_Item.is-active .Xweb_WM_Avatar{
+  box-shadow:0 0 0 2px var(--Z_twitter_blue);
+}
+#censy-x-simulator-v2 .Xweb_WM_Item.is-active .Xweb_WM_Name::after{
+  content:'当前'; margin-left:6px; padding:1px 6px; border-radius:999px;
+  font-size:10px; font-weight:700; vertical-align:2px;
+  background:var(--Z_twitter_blue); color:#fff;
+}
+#censy-x-simulator-v2 .Xweb_WM_Avatar{
+  width:30px; height:30px; border-radius:50%; flex-shrink:0;
+  background-color:var(--Z_border); background-size:cover; background-position:center;
+}
+#censy-x-simulator-v2 .Xweb_WM_Text{ flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.2; }
+#censy-x-simulator-v2 .Xweb_WM_Name{
+  font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#censy-x-simulator-v2 .Xweb_WM_Handle{
+  font-size:12px; color:var(--Z_text_muted); word-break:break-all; margin-top:2px;
+}
+#censy-x-simulator-v2 .Xweb_WM_Hint{
+  display:none; padding:8px 16px; font-size:11px; line-height:1.5;
+  color:var(--Z_text_muted); border-top:1px solid var(--Z_border);
+}
+#censy-x-simulator-v2 .Xweb_WM_Menu.is-new .Xweb_WM_Hint{ display:block; }
+#censy-x-simulator-v2 .Xweb_WM_Menu.is-new .Xweb_WM_Item:last-of-type{ border-bottom:1px solid var(--Z_border); }
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     应用根容器（主题类 censy-dark-mode 挂在这里）
+     ├─ 左侧栏   x-sidebar   （仅桌面端）
+     ├─ 中间列   x-center    （时间线视图 / 个人主页视图）
+     └─ 右侧栏   x-rightbar  （仅桌面端）
+     ============================================================ -->
+<div id="censy-x-simulator-v2" class="censy-dark-mode x-app">
+
+  <!-- ================= 左侧导航（桌面模板 test.html） ================= -->
+  <aside class="x-sidebar">
+    <div class="Xweb_WM_Wrap is-desktop">
+      <div class="x-logo" id="X_LOGO" title="切换视角">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </div>
+      <!-- X 按钮「视角切换」下拉（桌面端） -->
+      <div class="Xweb_WM_Menu" id="WORLD_MENU_D">
+        <div class="Xweb_WM_Item" data-wacc="xue">
+          <div class="Xweb_WM_Avatar" style="background-image:url('https://u.fukit.cn/XW0XkuCDR')"></div>
+          <div class="Xweb_WM_Text">
+            <span class="Xweb_WM_Name">薛山烬</span>
+            <span class="Xweb_WM_Handle">@XueTattoo</span>
+          </div>
+        </div>
+        <div class="Xweb_WM_Item" data-wacc="xiu">
+          <div class="Xweb_WM_Avatar" style="background-image:url('https://u2.fukit.cn/mufy/amoMPEv7n')"></div>
+          <div class="Xweb_WM_Text">
+            <span class="Xweb_WM_Name">修</span>
+            <span class="Xweb_WM_Handle">@hugh_bastard</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="x-nav">
+      <div class="x-nav-item active" data-target="tab-home">
+        <svg viewBox="0 0 24 24"><path d="M12 9c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+        <span>首页</span>
+      </div>
+      <div class="x-nav-item" data-target="tab-search">
+        <svg viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+        <span>探索</span>
+      </div>
+      <div class="x-nav-item" data-target="tab-notify">
+        <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <span>通知</span>
+      </div>
+      <div class="x-nav-item" data-target="tab-dm">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+        <span>私信</span>
+      </div>
+      <div class="x-nav-item" data-nav="profile">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+        <span>个人主页</span>
+      </div>
+    </nav>
+    <button class="x-post-btn" id="BTN_OPEN_COMPOSE_DESKTOP" type="button">发布</button>
+
+    <div class="x-side-bottom">
+      <button class="x-theme-btn" id="BTN_THEME_DESKTOP" type="button" title="切换白天 / 黑夜模式">
+        <svg viewBox="0 0 24 24"><path d="M12 11.807A9.002 9.002 0 0 1 10.049 2a9.942 9.942 0 0 0-5.12 2.735c-3.905 3.905-3.905 10.237 0 14.142 3.906 3.906 10.237 3.905 14.143 0a9.946 9.946 0 0 0 2.735-5.119A9.003 9.003 0 0 1 12 11.807z"/></svg>
+        <span id="THEME_LABEL_DESKTOP">夜间模式</span>
+      </button>
+      <div class="x-side-profile" id="SIDEBAR_PROFILE" title="查看我的主页">
+        <img src="https://u.fukit.cn/KI4s2bQCj" alt="user">
+        <div class="names">
+          <div class="n">user</div>
+          <div class="id">@user</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= 中间列 ================= -->
+  <div class="x-center">
+
+    <!-- ============ 时间线视图（移动端 x.html + 桌面端 test.html） ============ -->
+    <div id="view-timeline" class="censy-view">
+
+      <!-- 移动端顶栏（桌面端隐藏） -->
+      <div class="cold_tank_header">
+        <div class="avatar-box censy-click-avatar" data-avatar="https://u.fukit.cn/KI4s2bQCj" style="background-image:url('https://u.fukit.cn/KI4s2bQCj')" title="user"></div>
+        <div class="Xweb_WM_Wrap is-mobile">
+          <svg class="Xweb_WM_Btn" id="X_LOGO_MOBILE" viewBox="0 0 24 24" width="20" height="20"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+          <!-- X 按钮「视角切换」下拉（手机端） -->
+          <div class="Xweb_WM_Menu" id="WORLD_MENU_M">
+            <div class="Xweb_WM_Item" data-wacc="xue">
+              <div class="Xweb_WM_Avatar" style="background-image:url('https://u.fukit.cn/XW0XkuCDR')"></div>
+              <div class="Xweb_WM_Text">
+                <span class="Xweb_WM_Name">薛山烬</span>
+                <span class="Xweb_WM_Handle">@XueTattoo</span>
+              </div>
+            </div>
+            <div class="Xweb_WM_Item" data-wacc="xiu">
+              <div class="Xweb_WM_Avatar" style="background-image:url('https://u2.fukit.cn/mufy/amoMPEv7n')"></div>
+              <div class="Xweb_WM_Text">
+                <span class="Xweb_WM_Name">修</span>
+                <span class="Xweb_WM_Handle">@hugh_bastard</span>
+              </div>
+            </div>
+            <div class="Xweb_WM_Hint">当前为「薛山烬 &amp; 修」视角，刷新页面可回到原视角</div>
+          </div>
+        </div>
+        <svg id="Z_SWITCH_BTN" viewBox="0 0 24 24" width="20" height="20" title="切换白天 / 黑夜模式"><path d="M12 11.807A9.002 9.002 0 0 1 10.049 2a9.942 9.942 0 0 0-5.12 2.735c-3.905 3.905-3.905 10.237 0 14.142 3.906 3.906 10.237 3.905 14.143 0a9.946 9.946 0 0 0 2.735-5.119A9.003 9.003 0 0 1 12 11.807z"></path></svg>
+      </div>
+
+      <!-- 桌面端顶部标题（移动端隐藏） -->
+      <div class="x-main-header">
+        <div>
+          <h1 id="X_MAIN_TITLE">首页</h1>
+          <div class="sub" id="X_MAIN_SUB">为你推荐</div>
+        </div>
+      </div>
+
+      <!-- 桌面端首页标签（移动端隐藏） -->
+      <div class="x-tabs" id="X_TABS">
+        <div class="x-tab active" data-feed="all">推荐</div>
+        <div class="x-tab" data-feed="following">关注</div>
+      </div>
+
+      <!-- 内容滚动区：四个面板由底部导航 / 侧边导航切换 -->
+      <div class="Tuan_init_main">
+        <div id="tab-home" class="Ks_panel active"><div id="post-list-container"></div></div>
+        <div id="tab-search" class="Ks_panel"><div id="trend-list-container"></div></div>
+        <div id="tab-notify" class="Ks_panel"><div id="notify-list-container"></div></div>
+        <div id="tab-dm" class="Ks_panel"><div id="dm-list-container"></div></div>
+      </div>
+
+      <!-- 移动端底部导航（桌面端隐藏） -->
+      <div class="Z_CONFIG_nav">
+        <div class="nav-btn active" data-target="tab-home"><svg viewBox="0 0 24 24"><path d="M12 1.696L.622 8.807l1.06 1.696L3 9.679V19.5C3 20.881 4.119 22 5.5 22h13c1.381 0 2.5-1.119 2.5-2.5V9.679l1.318 1.824 1.06-1.696L12 1.696zM12 16.5c-1.933 0-3.5-1.567-3.5-3.5s1.567-3.5 3.5-3.5 3.5 1.567 3.5 3.5-1.567 3.5-3.5 3.5z"></path></svg></div>
+        <div class="nav-btn" data-target="tab-search"><svg viewBox="0 0 24 24"><path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.682 3.815-1.824 5.262l4.781 4.781-1.414 1.414-4.781-4.781c-1.447 1.142-3.276 1.824-5.262 1.824-4.694 0-8.5-3.806-8.5-8.5z"></path></svg></div>
+        <div class="nav-btn" data-target="tab-notify"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></div>
+        <div class="nav-btn" data-target="tab-dm"><svg viewBox="0 0 24 24"><path d="M1.998 5.5c0-1.38 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.12 2.5 2.5v13c0 1.38-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.12-2.5-2.5v-13zm2.5-.5c-.276 0-.5.22-.5.5v2.764l8 3.638 8-3.636V5.5c0-.28-.224-.5-.5-.5h-15zm15.5 5.463l-8 3.636-8-3.638V18.5c0 .28.224.5.5.5h15c.276 0 .5-.22.5-.5v-8.037z"></path></svg></div>
+      </div>
+
+      <!-- 移动端悬浮发帖按钮（桌面端隐藏） -->
+      <div class="Sx_compose_btn" id="BTN_OPEN_COMPOSE" title="发帖"><svg viewBox="0 0 24 24"><path d="M23 3c-6.62-.1-10.38 2.421-13.05 6.03C7.29 12.61 6 17.331 6 22h2c0-1.007.07-2.012.19-3H12c4.1 0 7.48-3.082 7.94-7.054C22.79 10.147 23.17 6.359 23 3zm-7 8h-1.5v2H16c.63-.016 1.2-.08 1.72-.188C16.95 15.24 14.68 17 12 17H8.55c.57-2.512 1.57-4.851 3-6.78 2.16-2.912 5.29-4.911 9.45-5.187C20.95 8.079 19.9 11 16 11zM4 9V6H1V4h3V1h2v3h3v2H6v3H4z"></path></svg></div>
+
+      <!-- 发帖面板 -->
+      <div class="CENSY_CORE_COMPOSE" id="COMPOSE_PANEL">
+        <div class="compose_header">
+          <button class="cancel" id="BTN_CANCEL_COMPOSE" type="button">取消</button>
+          <button class="send" id="BTN_SEND_POST" type="button">发帖</button>
+        </div>
+        <div class="compose_body">
+          <input type="text" id="INPUT_TITLE" placeholder="输入标题...">
+          <textarea id="INPUT_CONTENT" placeholder="有什么新鲜事？"></textarea>
+          <div id="DISPLAY_IMG_INFO" style="color:var(--Z_twitter_blue);font-size:12px;display:none;font-weight:bold;padding:8px;background:var(--Z_hover_bg);border-radius:8px;"></div>
+          <div class="compose_add_img" id="BTN_ADD_IMG"><svg viewBox="0 0 24 24"><path d="M3 5.5C3 4.119 4.119 3 5.5 3h13C19.881 3 21 4.119 21 5.5v13c0 1.381-1.119 2.5-2.5 2.5h-13C4.119 21 3 19.881 3 18.5v-13zM5.5 5c-.276 0-.5.224-.5.5v9.086l3-3 3 3 5-5 3 3V5.5c0-.276-.224-.5-.5-.5h-13zM19 15.414l-3-3-5 5-3-3-3 3V18.5c0 .276.224.5.5.5h13c.276 0 .5-.224.5-.5v-3.086zM9.75 7C8.784 7 8 7.784 8 8.75s.784 1.75 1.75 1.75 1.75-.784 1.75-1.75S10.716 7 9.75 7z"></path></svg></div>
+        </div>
+      </div>
+
+      <!-- 配图弹窗 -->
+      <div class="CENSY_CORE_MODAL" id="MODAL_IMG">
+        <div class="modal_content">
+          <h3 style="margin:0;font-size:14px;color:var(--Z_text_main);">添加配图</h3>
+          <input type="text" id="MODAL_IMG_URL" placeholder="输入图片URL (可选)">
+          <input type="text" id="MODAL_IMG_DESC" placeholder="输入图片文字描述 (如：一张猫猫图)">
+          <div class="modal_actions">
+            <button class="btn-no" id="BTN_IMG_NONE" type="button">不配图</button>
+            <button class="btn-no" id="BTN_IMG_CANCEL" type="button">取消</button>
+            <button class="btn-ok" id="BTN_IMG_OK" type="button">完成</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 轻提示 -->
+      <div class="toast_msg" id="TOAST_MSG">已转发</div>
+
+      <!-- 私信详情面板 -->
+      <div class="CENSY_CORE_DM_DETAIL" id="DM_DETAIL_PANEL">
+        <div class="dm_detail_header">
+          <div class="dm_header_left">
+            <svg id="BTN_CLOSE_DM" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg>
+            <div class="dm_detail_avatar" id="DM_DTL_AVATAR"></div>
+            <div class="dm_detail_name" id="DM_DTL_NAME">[等待选择私信]<span id="DM_DTL_HANDLE"></span></div>
+          </div>
+          <div class="dm_header_right">
+            <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"></path></svg>
+            <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"></path></svg>
+          </div>
+        </div>
+        <div class="dm_detail_body" id="DM_DTL_BODY">
+          <div class="dm_message_bubble" id="DM_DTL_MSG">[选择一条私信查看内容]</div>
+        </div>
+        <div class="dm_detail_footer">
+          <div class="dm_input_wrapper"><input type="text" id="INPUT_DM_MSG" placeholder="开始发消息..."></div>
+          <svg class="dm_send_btn" id="BTN_SEND_DM" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+        </div>
+      </div>
+
+    </div><!-- /view-timeline -->
+
+    <!-- ============ 个人主页视图（来自 x.html，两个布局通用） ============ -->
+    <div id="view-profile" class="censy-view hidden">
+      <div id="censy-x-profile-v6">
+
+        <button class="censy-back-btn" id="BTN_BACK_TO_TIMELINE" type="button" style="position:absolute; top:12px; left:12px; z-index:30;">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg>返回
+        </button>
+        <input type="file" id="PROF_BG_FILE" accept="image/*" style="display:none">
+
+        <!-- 账号切换菜单 -->
+        <div class="Sx_Menu_Wrap">
+          <div class="Sx_Menu_Btn" id="BTN_ACCOUNT_MENU_V6" title="切换账号">
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
+          </div>
+          <div class="Z_Menu_Dropdown" id="ACCOUNT_MENU_V6">
+            <div class="Z_Menu_Item" data-acc="ren">
+              <div class="Z_Menu_Avatar" style="background-image: url('https://u.fukit.cn/XW0XkuCDR');"></div>
+              <div class="Z_Menu_Text">
+                <span class="Z_Menu_Name">厄弋</span>
+                <span class="Z_Menu_Handle">@eryi_ink</span>
+              </div>
+            </div>
+            <div class="Z_Menu_Item" data-acc="alt">
+              <div class="Z_Menu_Avatar" style="background-image: url('https://u.fukit.cn/zuatEYS9f');"></div>
+              <div class="Z_Menu_Text">
+                <span class="Z_Menu_Name">你说我的爱像溃疡</span>
+                <span class="Z_Menu_Handle">@WAchAuf</span>
+              </div>
+            </div>
+            <div class="Z_Menu_Item" data-acc="user">
+              <div class="Z_Menu_Avatar" style="background-image: url('https://u.fukit.cn/KI4s2bQCj');"></div>
+              <div class="Z_Menu_Text">
+                <span class="Z_Menu_Name">user</span>
+                <span class="Z_Menu_Handle">@user</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="Tuan_scroll_area" id="SCROLL_AREA_V6">
+          <div class="Sx_Header_Bg" id="PROF_BG_V6"></div>
+          <div class="Sx_Profile_Info">
+            <div class="Sx_Avatar_Wrap" id="PROF_AVATAR_V6"></div>
+            <div class="Sx_Action_Row">
+              <button class="Sx_Edit_Btn" id="PROF_BTN_V6" type="button"></button>
+            </div>
+            <div class="Sx_Name_Block">
+              <div class="Sx_Name" id="PROF_NAME_V6"></div>
+              <div class="Sx_Handle" id="PROF_HANDLE_V6"></div>
+            </div>
+            <div class="Sx_Bio" id="PROF_BIO_V6"></div>
+            <div class="Sx_Meta_Row">
+              <div class="Sx_Meta_Item"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><span id="PROF_LOC_V6"></span></div>
+              <div class="Sx_Meta_Item"><svg viewBox="0 0 24 24"><path d="M19.708 2H4.292C3.028 2 2 3.028 2 4.292v15.416C2 20.972 3.028 22 4.292 22h15.416C20.972 22 22 20.972 22 19.708V4.292C22 3.028 20.972 2 19.708 2zm.792 17.708c0 .437-.355.792-.792.792H4.292A.793.793 0 0 1 3.5 19.708V8h17v11.708zM3.5 6.5V4.292c0-.437.355-.792.792-.792h15.416c.437 0 .792.355.792.792V6.5h-17zM3.5 6.5h17M7 10h3v3H7v-3zm5 0h3v3h-3v-3zm5 0h3v3h-3v-3z"/></svg><span id="PROF_JOIN_V6"></span></div>
+            </div>
+            <div class="Sx_Stats">
+              <span id="PROF_FOLLOWING_V6"></span>
+              <span id="PROF_FOLLOWERS_V6"></span>
+            </div>
+          </div>
+          <div class="Mg_Post_List" id="POST_LIST_V6"></div>
+        </div>
+
+      </div>
+    </div><!-- /view-profile -->
+
+  </div><!-- /x-center -->
+
+  <!-- ================= 右侧栏（桌面模板 test.html） ================= -->
+  <aside class="x-rightbar">
+    <div class="x-search">
+      <div class="x-search-box">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" id="X_SEARCH_INPUT" placeholder="搜索趋势" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="x-card">
+      <h3>趋势</h3>
+      <div id="trend-list-side"></div>
+      <a class="x-card-more" data-target="tab-search">查看全部趋势</a>
+    </div>
+
+    <div class="x-card">
+      <h3>通知</h3>
+      <div id="notify-list-side"></div>
+      <a class="x-card-more" data-target="tab-notify">查看全部通知</a>
+    </div>
+
+    <div class="x-card" style="margin-bottom:16px;">
+      <h3>私信</h3>
+      <div id="dm-list-side"></div>
+      <a class="x-card-more" data-target="tab-dm">查看全部私信</a>
+    </div>
+  </aside>
+
+  <!-- ================= 编辑个人资料弹窗（user 自己的主页 →「编辑个人资料」） ================= -->
+  <div class="Xweb_EP_Modal" id="MODAL_EDIT_PROFILE" role="dialog" aria-modal="true" aria-labelledby="EDIT_PROF_TITLE">
+    <div class="Xweb_EP_Dialog">
+      <div class="Xweb_EP_Head">
+        <button class="Xweb_EP_Close" id="BTN_EDIT_PROF_CLOSE" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="M10.59 12 4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"/></svg>
+        </button>
+        <div class="Xweb_EP_Title" id="EDIT_PROF_TITLE">编辑个人资料</div>
+        <button class="Xweb_EP_Save" id="BTN_EDIT_PROF_SAVE" type="button">保存</button>
+      </div>
+      <div class="Xweb_EP_Body">
+        <div class="Xweb_EP_Hero">
+          <button class="Xweb_EP_AvatarPick" id="BTN_EDIT_AVATAR" type="button" title="更换头像" aria-label="更换头像">
+            <span class="Xweb_EP_Avatar" id="EDIT_PROF_AVATAR"></span>
+            <span class="Xweb_EP_AvatarOverlay">更换</span>
+          </button>
+          <div class="Xweb_EP_HeroText">
+            <div class="Xweb_EP_HeroName" id="EDIT_PROF_PREVIEW_NAME"></div>
+            <div class="Xweb_EP_HeroSub" id="EDIT_PROF_PREVIEW_HANDLE"></div>
+          </div>
+          <button class="Xweb_EP_AvatarBtn" id="BTN_EDIT_AVATAR_TEXT" type="button">更换头像</button>
+          <input type="file" id="EDIT_AVATAR_FILE" accept="image/*" style="display:none">
+        </div>
+        <div class="Xweb_EP_Field">
+          <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="EDIT_PROF_NAME">昵称</label></div>
+          <div class="Xweb_EP_Box"><input class="Xweb_EP_Input" id="EDIT_PROF_NAME" type="text" maxlength="30" placeholder="你的昵称" autocomplete="off"></div>
+        </div>
+        <div class="Xweb_EP_Field">
+          <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="EDIT_PROF_ID">ID（@ 后面的用户名）</label></div>
+          <div class="Xweb_EP_Box"><span class="Xweb_EP_Prefix">@</span><input class="Xweb_EP_Input" id="EDIT_PROF_ID" type="text" maxlength="20" placeholder="user" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div class="Xweb_EP_Field">
+          <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="EDIT_PROF_BIO">个性签名</label><span class="Xweb_EP_Count" id="EDIT_PROF_BIO_COUNT">0 / 80</span></div>
+          <textarea class="Xweb_EP_Textarea" id="EDIT_PROF_BIO" rows="3" maxlength="80" placeholder="介绍一下你自己"></textarea>
+        </div>
+        <div class="Xweb_EP_Field">
+          <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="EDIT_PROF_LOC">地址</label></div>
+          <div class="Xweb_EP_Box"><input class="Xweb_EP_Input" id="EDIT_PROF_LOC" type="text" maxlength="30" placeholder="例如：台岛·光华新村" autocomplete="off"></div>
+        </div>
+        <div class="Xweb_EP_Row">
+          <div class="Xweb_EP_Field">
+            <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="EDIT_PROF_JOIN">加入时间</label></div>
+            <div class="Xweb_EP_Box"><input class="Xweb_EP_Input" id="EDIT_PROF_JOIN" type="text" maxlength="20" placeholder="例如：2024年3月加入" autocomplete="off"></div>
+          </div>
+          <div class="Xweb_EP_Field">
+            <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="EDIT_PROF_FOLLOWERS">关注者数量</label></div>
+            <div class="Xweb_EP_Box"><input class="Xweb_EP_Input" id="EDIT_PROF_FOLLOWERS" type="text" maxlength="12" placeholder="例如：8.2万" autocomplete="off"></div>
+          </div>
+        </div>
+      </div>
+      <div class="Xweb_EP_Error" id="EDIT_PROF_ERROR" role="alert"></div>
+    </div>
+  </div>
+
+  <!-- ================= 编辑人物资料弹窗（厄弋 / 你说我的爱像溃疡 / 修 / V →「编辑个人资料」） ================= -->
+  <div class="Xweb_EP_Modal" id="MODAL_EDIT_PERSONA" role="dialog" aria-modal="true" aria-labelledby="PERSONA_TITLE">
+    <div class="Xweb_EP_Dialog">
+      <div class="Xweb_EP_Head">
+        <button class="Xweb_EP_Close" id="BTN_PERSONA_CLOSE" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="M10.59 12 4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"/></svg>
+        </button>
+        <div class="Xweb_EP_Title" id="PERSONA_TITLE">编辑个人资料</div>
+        <button class="Xweb_EP_Save" id="BTN_PERSONA_SAVE" type="button">保存</button>
+      </div>
+      <div class="Xweb_EP_Body">
+        <div class="Xweb_EP_Hero">
+          <span class="Xweb_EP_Avatar" id="PERSONA_AVATAR"></span>
+          <div class="Xweb_EP_HeroText">
+            <div class="Xweb_EP_HeroName" id="PERSONA_NAME"></div>
+            <div class="Xweb_EP_HeroSub" id="PERSONA_HANDLE"></div>
+          </div>
+        </div>
+        <div class="Xweb_EP_Field">
+          <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="PERSONA_BIO">个性签名</label><span class="Xweb_EP_Count" id="PERSONA_BIO_COUNT">0 / 80</span></div>
+          <textarea class="Xweb_EP_Textarea" id="PERSONA_BIO" rows="3" maxlength="80" placeholder="介绍一下你自己"></textarea>
+        </div>
+        <div class="Xweb_EP_Row">
+          <div class="Xweb_EP_Field">
+            <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="PERSONA_FOLLOWING">正在关注</label></div>
+            <div class="Xweb_EP_Box"><input class="Xweb_EP_Input" id="PERSONA_FOLLOWING" type="text" maxlength="12" placeholder="例如：4" autocomplete="off"></div>
+          </div>
+          <div class="Xweb_EP_Field">
+            <div class="Xweb_EP_LabelRow"><label class="Xweb_EP_Label" for="PERSONA_FOLLOWERS">关注者数</label></div>
+            <div class="Xweb_EP_Box"><input class="Xweb_EP_Input" id="PERSONA_FOLLOWERS" type="text" maxlength="12" placeholder="例如：8.2万" autocomplete="off"></div>
+          </div>
+        </div>
+      </div>
+      <div class="Xweb_EP_Error" id="PERSONA_ERROR" role="alert"></div>
+    </div>
+  </div>
+
+</div><!-- /#censy-x-simulator-v2 -->
+
+<!-- ============================================================
+     数据层（由原 x.html / test.html 合并，账号统一为 user）
+     ============================================================ -->
+<script>
+/* ============================================================
+   数据层 —— 由原 x.html / test.html 合并而来
+   账号「user」为「我」的视角
+   ============================================================ */
+const Z_CONFIG = {
+  ren: {name: "厄弋", handle: "@eryi_ink",
+    bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260720/CeuO/1170X1175/image_1784529591189_0.jpg",
+    avatar: "https://u.fukit.cn/XW0XkuCDR",
+    bio: "不闲聊，预约看置顶，没钱才接，催单拉黑。",
+    loc: "台岛·城郊", join: '加入',
+    following: '4', followers: '8.2万',
+    btnText: '编辑个人资料',
+    timeline: []
+  },
+  alt: {name: "你说我的爱像溃疡", handle: "@WAchAuf",
+    bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260720/D0Hs/1170X577/image_1784529515677_0.jpg",
+    avatar: "https://u.fukit.cn/zuatEYS9f",
+    bio: "、结痂、反复撕裂。我是一具在楼缝里苟延残喘的空壳。",
+    loc: "未知", join: '加入',
+    following: '4', followers: '8.2万',
+    btnText: '编辑个人资料',
+    timeline: []
+  },
+  user: {name: "user", handle: "@user",
+    bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260720/HyFw/1170X856/image_1784529637887_0.jpg",
+    avatar: "https://u.fukit.cn/KI4s2bQCj",
+    bio: "……",
+    loc: "台岛·光华新村", join: '加入',
+    following: '4', followers: '8.2万',
+    btnText: '编辑个人资料',
+    timeline: []
+  },
+  jingnian: {name: "薛京年", handle: "@无量海", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/FGi8rhkdU", bio: "37岁，身高194。薛老爷子晚年求女不得，将他当女孩养，留长发、穿长衫，在森严老宅近身侍奉三十年，32岁老爷子病逝后才走出老宅，几乎跟不上时代，花三年坐上馆长之位。LOVE OR NOT 数值满50或-50触发出场。", loc: "薛山烬的小叔 博物馆馆长", join: '加入', following: '4', followers: "2.4万", btnText: '编辑个人资料',
+    timeline: []
+  },
+  mingcan: {name: "明灿", handle: "@灰刺猬", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/VCVL6xrko", bio: "21岁。出生港城的小少爷，家里不支持他打游戏，自己辍学逃去了台岛。浑身上下只剩一百块，只能在网吧通宵做网管，还能顺便打游戏。一开始只是游戏主播，实力强劲被LYN战队挖走，很快就编入职业选手。性格很乖很闷，没什么表情，没什么情绪，但意外地单纯很容易被骗。早年在网吧打游戏时认识的薛山烬，那时候薛山烬刚被退学，整夜整夜地泡在网吧里打排位，打得极烂但极其暴躁。明灿是唯一一个被他骂了也无所谓，还敢跟他要网费的，两人就这么认识了。", loc: "电竞选手 LYN战队打野位", join: '加入', following: '4', followers: "7.2万", btnText: '编辑个人资料',
+    timeline: []
+  },
+  xiu: {name: "修", handle: "@修", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/Dl68MTRlq", bio: "全名未知，产地未知，年龄未知，不知道哪冒出来的小疯狗一枚呀。唯一的信息只知道叫“修”。曾经是薛山烬的客人，花三千插队找薛山烬打了舌钉，当时薛山烬还是把客人约到家里，就是那次修对你一见钟情，隔天就把隔壁的房子租了住下。疯狂追求你，但不需要你分手，自愿当小三，疑似有绿帽癖。总说自己没钱但又一直在抽烟，想买啥就买了也不知道钱哪来的。经常发出暴言被薛山烬胖揍好几次依旧不放弃。", loc: "谜の流浪汉 追求者 邻居", join: '加入', following: '4', followers: "6.4万", btnText: '编辑个人资料',
+    timeline: []
+  },
+  huashuo: {name: "华朔", handle: "@85岁退休大爷（有低保版）", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/Yb4qC7uBN", bio: "31岁。台岛本地人，拆迁暴发户，手握巨款没事干开了个纹身店玩票，没几天就玩腻了。性格随性不着调。和薛山烬是在纹身转单群里认识的，当时薛山烬刚来台岛，着急用钱，就在群里接了华朔转出的急单。华朔得知薛山烬的天价收费还真成交了之后提出要雇薛山烬，毫无悬念地被拒绝了。此后就对纹身行业彻底没兴趣，常常让薛山烬帮忙看店+教华望禾纹身，一天五百，薛山烬看心情去。薛山烬接单的时候也会约在燎斋，工具齐全还不用带到家里去。", loc: "“燎斋”老板 华望禾的哥哥", join: '加入', following: '4', followers: "6.4万", btnText: '编辑个人资料',
+    timeline: []
+  },
+  huawanghe: {name: "华望禾", handle: "@Null", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/xUZ5LkmCi", bio: "台岛本地人，27岁，被称作“阿望”。曾经是一个叫“万和”的社团情报员，顶级黑客，动动手指就能黑掉别人账户里的钱。哥哥觉得她干这行太危险，强行塞钱把她带了回来，在纹身店里混日子。性格沉稳可靠，人淡如菊，头脑清醒。对薛山烬这个神经病意见很大，完全看不惯，但也只是默默无语不会发起冲突。反而对你非常照顾，觉得薛山烬配不上你，但尊重他人命运，不劝分也不劝和。", loc: "“燎斋”纹身师 华朔的亲妹妹 薛山烬的徒弟", join: '加入', following: '4', followers: "8920", btnText: '编辑个人资料',
+    timeline: []
+  },
+  zhouguangcai: {name: "周广才", handle: "@我尝一口嘛", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/19AJdGmKM", bio: "神情总是懵懵的。胆小怕黑爱哭185大男生，20岁，“胎然自若”的汽修师傅，汽修店老板不知道从哪捡来的小流浪孩子。很天真，帮薛山烬保养车还经常被他杀价，窝窝囊囊、一把鼻涕一把眼泪地把车擦得锃亮。", loc: "汽修师傅", join: '加入', following: '4', followers: "3.2万", btnText: '编辑个人资料',
+    timeline: []
+  },
+  xuezhengrong: {name: "薛峥嵘", handle: "@峥嵘岁月", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/6TuvULQR2", bio: "一生以家族利益为第一信条。十三年前为保仕途压下亡妻被报复致死的真相。此后视薛山烬为家族污点，放弃、再婚、生女，动作干净利落。", loc: "薛山烬的父亲 军事指挥体系内的高官", join: '加入', following: '4', followers: "1.8万", btnText: '编辑个人资料',
+    timeline: []
+  },
+  lanruyin: {name: "蓝如茵（已故）", handle: "", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "", bio: "享年40岁。外交官出身，知性优雅，是薛家唯一给过薛山烬体温的人。她是薛山烬这辈子唯一没有恨过的人，也是他所有空洞的来源。", loc: "薛山烬的母亲", join: '加入', following: '4', followers: "0", btnText: '编辑个人资料',
+    timeline: []
+  },
+  xueshanling: {name: "薛山铃", handle: "@铃音", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/kOSOdn2OI", bio: "13岁，乖巧聪明。她知道自己有个哥哥，但从来没见过，好奇、模糊、带着一点点不知道自己应不应该有的亲近欲。", loc: "薛山烬同父异母的妹妹", join: '加入', following: '4', followers: "5.6万", btnText: '编辑个人资料',
+    timeline: []
+  },
+  liulichun: {name: "刘俐春", handle: "@春和景明", bg: "https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260708/Efgq/1170X1149/image_1783482977585_1.jpg", avatar: "https://u.fukit.cn/5VkOa7Auo", bio: "嫁给薛峥嵘时三十出头，温顺、识大体、知道什么时候该说话什么时候该闭嘴。她对薛山烬没有恶意，也没有温情，只有一种“最好不要扯上关系”的清醒。", loc: "薛山烬的继母 薛峥嵘的现任妻子 薛山铃的母亲", join: '加入', following: '4', followers: "3560", btnText: '编辑个人资料',
+    timeline: []
+  }
+  };;
+
+const POST_DATA_GROUPS = [];;
+
+const TREND_DATA = [];;
+
+const NOTIFY_DATA = [];;
+
+const DM_DATA = [];;
+
+const ICON = {
+  comment:'<path d="M12 3C6.5 3 2 6.58 2 11c0 2.13 1.02 4.08 2.68 5.52L4 20l3.98-1.68c1.28.38 2.66.68 4.02.68 5.5 0 10-3.58 10-8s-4.5-8-10-8z"/>',
+  retweet:'<path d="M23.77 15.67c-.292-.293-.767-.293-1.06 0l-2.22 2.22V7.65c0-2.068-1.683-3.75-3.75-3.75h-5.85c-.414 0-.75.336-.75.75s.336.75.75.75h5.85c1.24 0 2.25 1.01 2.25 2.25v10.24l-2.22-2.22c-.293-.293-.768-.293-1.06 0s-.294.768 0 1.06l3.5 3.5c.145.147.337.22.53.22s.383-.072.53-.22l3.5-3.5c.294-.292.294-.767 0-1.06zm-10.66 3.28H7.26c-1.24 0-2.25-1.01-2.25-2.25V6.46l2.22 2.22c.148.147.34.22.532.22s.384-.073.53-.22c.293-.293.293-.768 0-1.06l-3.5-3.5c-.293-.294-.768-.294-1.06 0l-3.5 3.5c-.294.292-.294.767 0 1.06s.767.293 1.06 0l2.22-2.22V16.7c0 2.068 1.683 3.75 3.75 3.75h5.85c.414 0 .75-.336.75-.75s-.337-.75-.75-.75z"/>',
+  like:'<path d="M12 21.638h-.014C9.403 21.59 1.95 14.856 1.95 8.478c0-3.064 2.525-5.754 5.403-5.754 2.29 0 3.83 1.58 4.646 2.73.814-1.148 2.354-2.73 4.645-2.73 2.88 0 5.404 2.69 5.404 5.754 0 6.376-7.454 13.11-10.037 13.157H12z"/>',
+  view:'<path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>',
+  share:'<path d="M14 4l2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4h-6zm-4 0H4v6l2.29-2.29 4.71 4.7 1.42-1.42-4.71-4.7L10 4zm0 15l-2.29-2.29 2.88-2.88-1.42-1.42-2.88 2.88L4 13v6h6z"/>',
+};;
+
+/* ============================================================
+   第二视角（「薛山烬 & 修」视角）数据 —— 由 syu / xiua 文件整理
+   user 页两个视角共用同一份资料（Z_CONFIG_V2.user = Z_CONFIG.user）
+   ============================================================ */
+const Z_CONFIG_V2_BASE = {"xiu":{"name":"修","handle":"@hugh_bastard","bg":"https://s1.oururl.cn/autoupload/tss1f/20260918/ahKy/1170X1162/626.jpeg","avatar":"https://u2.fukit.cn/mufy/amoMPEv7n","bio":"别吵，正在剥虾","loc":"台南 606","join":"2019年7月 加入","following":"4","followers":"8.2万","btnText":"编辑个人资料","timeline":[]},"v":{"name":"V","handle":"@SebastianVane_Official","bg":"https://s1.oururl.cn/autoupload/tss1f/20260918/YwZZ/1170X1155/627.jpeg","avatar":"https://u2.fukit.cn/mufy/BKW6ajv6x","bio":"Vocalist.","loc":"未知","join":"2024年1月 加入","following":"1","followers":"0","btnText":"编辑个人资料","timeline":[]},"xue":{"name":"薛山烬","handle":"@XueTattoo","bg":"https://xland.eu.org/autoupload/YDTU42PESVVvSm06Q6qg90cY2i4dB98At_nBdqni02QXXCK0EeRkfAkZ77sTS8YJ/20260720/CeuO/1170X1175/image_1784529591189_0.jpg","avatar":"https://u.fukit.cn/XW0XkuCDR","bio":"不闲聊，预约看置顶，没钱才接，催单拉黑。","loc":"台岛·城郊","join":"加入","following":"4","followers":"8.2万","btnText":"编辑个人资料","timeline":[]},"xiaoyang":{"name":"小羊别怕","handle":"@ShawnRunaway","bg":"","avatar":"https://u2.fukit.cn/mufy/QEjSmyGay","bio":"","loc":"","join":"","following":"","followers":"","btnText":"编辑个人资料","timeline":[]},"ming":{"name":"人生是一场漫长的月经","handle":"@MingDesign06","bg":"","avatar":"https://u2.fukit.cn/mufy/Yv83V9UfP","bio":"","loc":"","join":"","following":"","followers":"","btnText":"编辑个人资料","timeline":[]},"lei":{"name":"别找我帮忙","handle":"@LeiFarLight","bg":"","avatar":"https://u2.fukit.cn/mufy/R3ZLQiPNq","bio":"","loc":"","join":"","following":"","followers":"","btnText":"编辑个人资料","timeline":[]}};
+const Z_CONFIG_V2 = Z_CONFIG_V2_BASE;
+Z_CONFIG_V2.user = Z_CONFIG.user;
+const POST_DATA_GROUPS_V2 = [];
+const TREND_DATA_V2 = [];
+const NOTIFY_DATA_V2 = [];
+const DM_DATA_V2 = [];
+const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫长的月经","别找我帮忙","厄弋"];
+
+
+</script>
+
+<!-- ============================================================
+     逻辑层
+     ============================================================ -->
+<script>
+/* ============================================================
+   X Web —— 应用逻辑
+   功能以 x.html 为准：头像进主页 / 账号切换 / 白天-黑夜切换 / 发帖 /
+   回复 / 点赞 / 转发 / 私信详情；布局按页面宽度在
+   「x.html 手机模板」与「test.html 电脑模板」之间自动切换。
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var APP = document.getElementById('censy-x-simulator-v2');
+  if (!APP) return;
+
+  var MQ_DESKTOP = window.matchMedia('(min-width: 1024px)');
+  var THEME_KEY = 'xweb-theme';
+  var SIDE_LIMIT = { trend: 6, notify: 6, dm: 5 };
+
+  /* 「关注」标签展示的账号（与主角关系密切的一组） */
+  var FOLLOWING = ['厄弋', '你说我的爱像溃疡', '修', '灰刺猬', 'Null', '铃音', '我尝一口嘛', '85岁退休大爷（有低保版）', '无量海'];
+
+  var PANEL_META = {
+    'tab-home':   { title: '首页', sub: '为你推荐' },
+    'tab-search': { title: '探索', sub: '正在发生的事' },
+    'tab-notify': { title: '通知', sub: '你收到的最新互动' },
+    'tab-dm':     { title: '私信', sub: '你的私信对话' }
+  };
+
+  var STATE = {
+    layout: MQ_DESKTOP.matches ? 'desktop' : 'mobile',
+    panel: 'tab-home',
+    feed: 'all',
+    search: '',
+    profile: 'ren',
+    theme: 'dark',
+    dmTarget: '',
+    world: 'old',          /* old = 厄弋 & 你说我的爱像溃疡；new = 薛山烬 & 修 */
+    perspective: ''        /* 新视角里当前选中的主视角：xue / xiu */
+  };
+  var COMPOSE = { imgUrl: '', imgDesc: '' };
+
+  /* ============================================================
+     双视角数据：
+       old —— 厄弋 & 你说我的爱像溃疡（默认视角；刷新页面回到这里）
+       new —— 薛山烬 & 修（由 syu / xiua 两个文件整理出来的内容）
+     切换视角只换数据与页面内容，user 页共用同一份资料
+     ============================================================ */
+  /* ============================================================
+     私信规整：同一联系人（同角色，忽略名字里的括号后缀，如「（有低保版）」「（备用号）」）
+     合并为一个联系人项，messages 中存放他发来的全部信息
+     ============================================================ */
+  function dmContactKey(name) {
+    var raw = String(name || '');
+    var base = raw.replace(/[（(][^）)]*[）)]/g, '').trim();
+    return base || raw.trim();
+  }
+
+  function normalizeDms(rawList) {
+    var groups = [], map = {};
+    (rawList || []).forEach(function (d) {
+      var key = dmContactKey(d.name);
+      var g = map[key];
+      if (!g) {
+        g = map[key] = {
+          key: key, id: d.id, avatar: d.avatar, name: d.name, handle: d.handle,
+          date: d.date, text: d.text, messages: [], nameCount: {}
+        };
+        groups.push(g);
+      }
+      g.nameCount[d.name] = (g.nameCount[d.name] || 0) + 1;
+      g.messages.push({ id: d.id, avatar: d.avatar, name: d.name, handle: d.handle, date: d.date, text: d.text });
+    });
+    groups.forEach(function (g, gi) {
+      /* 显示名：取该角色出现次数最多的写法（并列取较短者），如 85岁退休大爷（有低保版）/ 无量海 */
+      var best = g.name, bestN = -1;
+      Object.keys(g.nameCount).forEach(function (n) {
+        var c = g.nameCount[n];
+        if (c > bestN || (c === bestN && n.length < best.length)) { best = n; bestN = c; }
+      });
+      g.name = best;
+      g.id = gi + 1;   /* 联系人序号唯一，保证多次导入后 data-id 不冲突 */
+      delete g.nameCount;
+    });
+    return groups;
+  }
+
+  var WORLDS = {
+    old: {
+      key: 'old',
+      cfg: Z_CONFIG,
+      groups: POST_DATA_GROUPS,
+      trends: TREND_DATA,
+      notifies: NOTIFY_DATA,
+      dms: normalizeDms(DM_DATA),
+      userTimeline: [],
+      following: FOLLOWING,
+      fallback: 'ren',
+      menu: [
+        { acc: 'ren', name: '厄弋', handle: '@eryi_ink', avatar: 'https://u.fukit.cn/XW0XkuCDR' },
+        { acc: 'alt', name: '你说我的爱像溃疡', handle: '@WAchAuf', avatar: 'https://u.fukit.cn/zuatEYS9f' },
+        { acc: 'user' }
+      ]
+    },
+    new: {
+      key: 'new',
+      cfg: Z_CONFIG_V2,
+      groups: POST_DATA_GROUPS_V2,
+      trends: TREND_DATA_V2,
+      notifies: NOTIFY_DATA_V2,
+      dms: normalizeDms(DM_DATA_V2),
+      userTimeline: [],
+      following: FOLLOWING_V2,
+      fallback: 'xue',
+      menu: [
+        { acc: 'xiu', name: '修', handle: '@hugh_bastard', avatar: 'https://u2.fukit.cn/mufy/amoMPEv7n' },
+        { acc: 'xue', name: '薛山烬', handle: '@XueTattoo', avatar: 'https://u.fukit.cn/XW0XkuCDR' },
+        { acc: 'v', name: 'V', handle: '@SebastianVane_Official', avatar: 'https://u2.fukit.cn/mufy/BKW6ajv6x' },
+        { acc: 'user' }
+      ]
+    }
+  };
+
+  function CURRENT() { return WORLDS[STATE.world] || WORLDS.old; }
+
+  /* 当前视角下「切换账号」要显示的列表：薛山烬视角（原世界）= 厄弋/你说我的爱像溃疡/user；修视角（新世界）= 修/V/user */
+  function activeMenuList(w) {
+    if (w.key !== 'new') return w.menu;
+    return w.menu.filter(function (m) { return m.acc !== 'xue'; });
+  }
+
+  /* 账号菜单（含 user 项，user 的昵称 / ID / 头像始终取当前资料） */
+  function worldMenuItems(w) {
+    return activeMenuList(w).map(function (m) {
+      if (m.acc === 'user') {
+        var u = Z_CONFIG.user;
+        return { acc: 'user', name: u.name, handle: u.handle, avatar: u.avatar };
+      }
+      var c = w.cfg && w.cfg[m.acc];
+      if (c) return { acc: m.acc, name: c.name, handle: c.handle, avatar: c.avatar };
+      return m;
+    });
+  }
+
+  function renderAccountMenu() {
+    var box = $('ACCOUNT_MENU_V6');
+    if (!box) return;
+    box.innerHTML = worldMenuItems(CURRENT()).map(function (m) {
+      return '<div class="Z_Menu_Item" data-acc="' + esc(m.acc) + '">' +
+        '<div class="Z_Menu_Avatar" style="background-image: url(\'' + esc(m.avatar) + '\');"></div>' +
+        '<div class="Z_Menu_Text">' +
+          '<span class="Z_Menu_Name">' + esc(m.name) + '</span>' +
+          '<span class="Z_Menu_Handle">' + esc(m.handle) + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderWorldMenuState() {
+    var isNew = STATE.world === 'new';
+    Array.prototype.forEach.call(document.querySelectorAll('.Xweb_WM_Menu'), function (menu) {
+      menu.classList.toggle('is-new', isNew);
+      Array.prototype.forEach.call(menu.querySelectorAll('.Xweb_WM_Item'), function (it) {
+        it.classList.toggle('is-active', it.getAttribute('data-wacc') === STATE.perspective);
+      });
+      var hint = menu.querySelector('.Xweb_WM_Hint');
+    });
+  }
+
+  function closeWorldMenus() {
+    Array.prototype.forEach.call(document.querySelectorAll('.Xweb_WM_Menu'), function (menu) {
+      menu.classList.remove('is-open');
+    });
+  }
+
+  function toggleWorldMenu(menu) {
+    if (!menu) return;
+    var willOpen = !menu.classList.contains('is-open');
+    closeWorldMenus();
+    if (willOpen) menu.classList.add('is-open');
+  }
+
+  /* 切换视角：薛山烬 = 原世界（old），修 = 新世界（new）；重绘全部内容（user 页数据不动） */
+  function applyWorld(key, perspective) {
+    if (!WORLDS[key]) return;
+    STATE.world = key;
+    STATE.perspective = perspective || '';
+    renderAccountMenu();
+    renderPosts();
+    renderTrends();
+    renderNotifies();
+    renderDms();
+    renderWorldMenuState();
+  }
+
+  function switchPerspective(acc) {
+    if (acc === 'xue') applyWorld('old', 'xue');
+    else applyWorld('new', 'xiu');
+    switchPanel('tab-home');
+    showToast('已切换到「' + (acc === 'xiu' ? '修' : '薛山烬') + '」视角');
+  }
+
+  /* ============================================================
+     内容导入与本地持久化
+     · 在「发帖」面板粘贴 <tw>…</tw>（刷推特）或 <hpg>…</hpg>（个人主页）
+       文本，点击「发帖」后自动识别并导入到对应视角
+     · 推文 / 趋势 / 通知 / 私信 / 主页资料与推文全部存入 localStorage
+     ============================================================ */
+  var CONTENT_KEY = 'xweb-content-v1';
+  var USER_ALIASES = ['柊マイ', 'Hiiragi_Mai', 'hiiragi_mai', 'user'];
+
+  function emptyContent() {
+    return { groups: [], trends: [], notifies: [], dms: [], timelines: {}, info: {} };
+  }
+
+  var CONTENT = { old: emptyContent(), 'new': emptyContent() };
+
+  function cloneData(o) {
+    try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; }
+  }
+
+  function normalizeContentStore(raw) {
+    var base = { old: emptyContent(), 'new': emptyContent() };
+    if (!raw || typeof raw !== 'object') return base;
+    ['old', 'new'].forEach(function (k) {
+      var src = raw[k];
+      if (!src || typeof src !== 'object') return;
+      var d = base[k];
+      if (Array.isArray(src.groups)) d.groups = src.groups;
+      if (Array.isArray(src.trends)) d.trends = src.trends;
+      if (Array.isArray(src.notifies)) d.notifies = src.notifies;
+      if (Array.isArray(src.dms)) d.dms = src.dms;
+      if (src.timelines && typeof src.timelines === 'object') d.timelines = src.timelines;
+      if (src.info && typeof src.info === 'object') d.info = src.info;
+    });
+    return base;
+  }
+
+  function strTrim(v) { return String(v == null ? '' : v).trim(); }
+
+  function normHandle(v) {
+    var s = strTrim(v).replace(/^@+/, '');
+    return s ? '@' + s : '';
+  }
+
+  function pickTag(src, tag) {
+    if (src == null) return null;
+    var m = new RegExp('<' + tag + '>([\\s\\S]*?)<\\/' + tag + '>').exec(String(src));
+    return m ? m[1] : null;
+  }
+
+  function parseInfoTriples(raw) {
+    var f = String(raw || '').split('◇').map(strTrim);
+    var list = [];
+    for (var i = 1; i + 2 < f.length; i += 3) {
+      if (!f[i] && !f[i + 1] && !f[i + 2]) continue;
+      list.push({ avatar: f[i], name: f[i + 1], handle: normHandle(f[i + 2]) });
+    }
+    return list;
+  }
+
+  function parsePersonaLine(raw) {
+    var f = String(raw || '').split('◇').map(strTrim);
+    return { name: f[1] || '', handle: normHandle(f[2]), avatar: f[3] || '', bio: f[4] || '', loc: f[5] || '' };
+  }
+
+  function splitTopLevel(str, sep) {
+    var out = [], cur = '', quote = '', deep = 0;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if (quote) {
+        cur += ch;
+        if (ch === '\\') { if (i + 1 < str.length) cur += str.charAt(++i); continue; }
+        if (ch === quote) quote = '';
+        continue;
+      }
+      if (ch === "'" || ch === '"') { quote = ch; cur += ch; continue; }
+      if (ch === '{' || ch === '[' || ch === '(') { deep++; cur += ch; continue; }
+      if (ch === '}' || ch === ']' || ch === ')') { deep--; cur += ch; continue; }
+      if (ch === sep && deep === 0) { out.push(cur); cur = ''; continue; }
+      cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function unquoteJs(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (s.length >= 2 && ((s.charAt(0) === "'" && s.charAt(s.length - 1) === "'") || (s.charAt(0) === '"' && s.charAt(s.length - 1) === '"'))) {
+      s = s.slice(1, -1);
+      return s.replace(/\\(['"\\nrt])/g, function (m, c) {
+        return ({ "'": "'", '"': '"', '\\': '\\', n: '\n', r: '\r', t: '\t' })[c];
+      });
+    }
+    return s;
+  }
+
+  /* 评论数组：{ name: '…', avatar: '…', text: '…' }, { … }（字段顺序不固定，仅解析不执行） */
+  function parseCon(raw) {
+    var out = [], s = String(raw || ''), i = 0, n = s.length;
+    while (i < n) {
+      var b = s.indexOf('{', i);
+      if (b < 0) break;
+      var quote = '', depth = 0, end = -1;
+      for (var j = b; j < n; j++) {
+        var ch = s.charAt(j);
+        if (quote) {
+          if (ch === '\\') { j++; continue; }
+          if (ch === quote) quote = '';
+          continue;
+        }
+        if (ch === "'" || ch === '"') { quote = ch; continue; }
+        if (ch === '{') depth++;
+        else if (ch === '}') { depth--; if (depth === 0) { end = j; break; } }
+      }
+      if (end < 0) break;
+      var parts = splitTopLevel(s.slice(b + 1, end), ',');
+      var obj = {};
+      parts.forEach(function (part) {
+        var idx = part.indexOf(':');
+        if (idx < 0) return;
+        var k = part.slice(0, idx).trim();
+        if (!k) return;
+        obj[k] = unquoteJs(part.slice(idx + 1));
+      });
+      if (obj.name != null || obj.text != null) {
+        out.push({ name: obj.name || '', avatar: obj.avatar || '', text: obj.text || '' });
+      }
+      i = end + 1;
+    }
+    return out;
+  }
+
+  function isUserPerson(name, avatar, hintAvatar) {
+    var nm = strTrim(name);
+    if (nm && USER_ALIASES.indexOf(nm) >= 0) return true;
+    if (nm && /hiiragi/i.test(nm)) return true;
+    if (nm && Z_CONFIG.user && nm === Z_CONFIG.user.name) return true;
+    if (hintAvatar && avatar && avatar === hintAvatar) return true;
+    return false;
+  }
+
+  function normalizeComments(list, hintAvatar) {
+    return (list || []).map(function (c) {
+      var name = c.name || '', avatar = c.avatar || '';
+      if (isUserPerson(name, avatar, hintAvatar)) {
+        name = Z_CONFIG.user.name;
+        avatar = Z_CONFIG.user.avatar || avatar;
+      }
+      return { name: name, avatar: avatar, text: c.text || '' };
+    });
+  }
+
+  function countCue(text, cues) {
+    var n = 0;
+    cues.forEach(function (c) { n += text.split(c).length - 1; });
+    return n;
+  }
+
+  /* 按文本内容判断属于哪个视角：薛山烬 = old，修 = new */
+  function detectTwWorld(body) {
+    var so = countCue(body, ['你说我的爱像溃疡', '灰刺猬', '无量海', '我尝一口嘛', '85岁退休大爷', 'Null', '铃音', '华朔', '华望禾', '薛山烬的小叔']);
+    var sn = countCue(body, ['小羊别怕', '人生是一场漫长的月经', '别找我帮忙']);
+    if (sn > so) return 'new';
+    if (so > sn) return 'old';
+    return STATE.world === 'new' ? 'new' : 'old';
+  }
+
+  function detectHpgWorld(body) {
+    var big = pickTag(pickTag(body, '大号') || '', 'reninfo') || '';
+    var nm = parsePersonaLine(big).name;
+    if (nm === '厄弋' || nm === '你说我的爱像溃疡') return 'old';
+    if (nm === '修' || nm === 'V') return 'new';
+    var so = countCue(body, ['你说我的爱像溃疡', '灰刺猬', '无量海', '我尝一口嘛', '85岁退休大爷', 'Null', '华朔']);
+    var sn = countCue(body, ['小羊别怕', '人生是一场漫长的月经', '别找我帮忙']);
+    if (sn > so) return 'new';
+    if (so > sn) return 'old';
+    return STATE.world === 'new' ? 'new' : 'old';
+  }
+
+  function parseTwBlock(body, world) {
+    var hint = strTrim(pickTag(body, 'up'));
+    var res = { posts: [], trends: [], notifies: [], dms: [] };
+
+    var home = pickTag(body, '首页');
+    if (home != null) {
+      var pre = /<post>([\s\S]*?)<\/post>/g, m;
+      while ((m = pre.exec(home))) {
+        var b = m[1];
+        var name = strTrim(pickTag(b, 'name'));
+        var avatar = strTrim(pickTag(b, 'ava'));
+        var idRaw = strTrim(pickTag(b, 'id')).replace(/^@+/, '');
+        var text = strTrim(pickTag(b, 'txt'));
+        var img = strTrim(pickTag(b, 'img'));
+        var comments = normalizeComments(parseCon(pickTag(b, 'con')), hint);
+        if (isUserPerson(name, avatar, hint)) {
+          name = Z_CONFIG.user.name;
+          avatar = Z_CONFIG.user.avatar || avatar;
+          idRaw = String(Z_CONFIG.user.handle || '').replace(/^@+/, '') || idRaw;
+        }
+        res.posts.push({
+          avatar: avatar, name: name, handle: idRaw ? '@' + idRaw : '',
+          text: text, imgDesc: img, comments: comments
+        });
+      }
+    }
+
+    var tre = /<trend>([\s\S]*?)<\/trend>/g, mt;
+    while ((mt = tre.exec(body))) {
+      var t = { cat: strTrim(pickTag(mt[1], 'fl')), title: strTrim(pickTag(mt[1], 'tag')), count: strTrim(pickTag(mt[1], 'num')) };
+      if (t.title) res.trends.push(t);
+    }
+
+    var nre = /<notify>([\s\S]*?)<\/notify>/g, mn;
+    while ((mn = nre.exec(body))) {
+      var nt = { avatar: strTrim(pickTag(mn[1], 'ava')), text: strTrim(pickTag(mn[1], 'txt')) };
+      if (nt.text) res.notifies.push(nt);
+    }
+
+    var dre = /<dm>([\s\S]*?)<\/dm>/g, md;
+    while ((md = dre.exec(body))) {
+      var b2 = md[1];
+      var dname = strTrim(pickTag(b2, 'name'));
+      var dtext = strTrim(pickTag(b2, 'txt'));
+      if (!dtext) continue;
+      res.dms.push({
+        avatar: strTrim(pickTag(b2, 'ava')), name: dname,
+        handle: normHandle(pickTag(b2, 'id')),
+        date: strTrim(pickTag(b2, 'time')), text: dtext
+      });
+    }
+    res.found = res.posts.length + res.trends.length + res.notifies.length + res.dms.length;
+    return res;
+  }
+
+  function parseHpgBlock(body, world) {
+    var infoRaw = pickTag(body, 'info') || '';
+    var hint = '';
+    parseInfoTriples(infoRaw).forEach(function (pp) {
+      if (pp.name && (/hiiragi/i.test(pp.handle) || pp.name === '柊マイ')) {
+        if (USER_ALIASES.indexOf(pp.name) < 0) USER_ALIASES.push(pp.name);
+        hint = hint || pp.avatar;
+      }
+    });
+    var res = { posts: {}, infos: {}, counts: {}, found: 0 };
+    ['大号', '小号', 'usr'].forEach(function (secName) {
+      var sec = pickTag(body, secName);
+      if (sec == null) return;
+      var acc = secName === 'usr' ? 'user' : ((world === 'new' ? (secName === '大号' ? 'xiu' : 'v') : (secName === '大号' ? 'ren' : 'alt')));
+      var infoTag = secName === '大号' ? 'reninfo' : (secName === '小号' ? 'altinfo' : 'usrinfo');
+      var infoLine = pickTag(sec, infoTag);
+      if (infoLine != null) {
+        var pf = parsePersonaLine(infoLine);
+        if (secName === 'usr') hint = hint || pf.avatar;
+        else res.infos[acc] = pf;
+      }
+      var posts = [];
+      var re = /<(hpgtxt|hpgimg|hpgmsc|hpglink)>([\s\S]*?)<\/\1>(\s*<hpgcon>([\s\S]*?)<\/hpgcon>)?/g, m;
+      while ((m = re.exec(sec))) {
+        var kind = m[1], raw = m[2], conRaw = m[4] || '';
+        var f = String(raw || '').split('◇').map(strTrim);
+        var comments = normalizeComments(parseCon(conRaw), hint);
+        var p = {
+          id: f[1] || '', text: f[2] || '', time: f[3] || '',
+          likes: '0', rt: '0', replies: String(comments.length),
+          type: 'text', comments: comments
+        };
+        if (kind === 'hpgimg') { p.type = 'image'; p.imgDesc = f[4] || ''; }
+        else if (kind === 'hpgmsc') { p.type = 'music'; p.songName = f[4] || ''; p.artist = f[5] || ''; }
+        else if (kind === 'hpglink') { p.type = 'link'; p.linkTitle = f[4] || ''; p.linkDesc = f[5] || ''; }
+        posts.push(p);
+      }
+      res.posts[acc] = posts;
+      res.counts[acc] = posts.length;
+    });
+    Object.keys(res.counts).forEach(function (k) { res.found += res.counts[k]; });
+    res.found += Object.keys(res.infos).length;
+    return res;
+  }
+
+  function maxPostId(groups) {
+    var mx = 0;
+    (groups || []).forEach(function (g) {
+      (g.posts || []).forEach(function (p) {
+        var n = parseInt(p.id, 10);
+        if (!isNaN(n) && n > mx) mx = n;
+      });
+    });
+    return mx;
+  }
+
+  function importTwBlock(body) {
+    var world = detectTwWorld(body);
+    var d = CONTENT[world];
+    var parsed = parseTwBlock(body, world);
+    var sum = { world: world, type: 'tw', posts: 0, dupPosts: 0, trends: 0, dupTrends: 0, notifies: 0, dupNotifies: 0, dms: 0, dupDms: 0, found: 0 };
+    if (!parsed.found) return sum;
+
+    var seenPost = {};
+    d.groups.forEach(function (g) {
+      (g.posts || []).forEach(function (p) { seenPost[(p.name || '') + '\u0001' + (p.text || '')] = 1; });
+    });
+    var nextId = maxPostId(d.groups) + 1;
+    var newPosts = [];
+    parsed.posts.forEach(function (p) {
+      var key = (p.name || '') + '\u0001' + (p.text || '');
+      if (seenPost[key]) { sum.dupPosts++; return; }
+      seenPost[key] = 1;
+      newPosts.push({
+        id: nextId++, avatar: p.avatar, name: p.name, handle: p.handle,
+        text: p.text, imgDesc: p.imgDesc,
+        likes: '0', retweets: '0', replies: String((p.comments || []).length), views: '0',
+        comments: p.comments
+      });
+      sum.posts++;
+    });
+    if (newPosts.length) d.groups.push({ label: '', posts: newPosts });
+
+    parsed.trends.forEach(function (t) {
+      var exists = null;
+      for (var i = 0; i < d.trends.length; i++) if (d.trends[i].title === t.title) { exists = d.trends[i]; break; }
+      if (exists) {
+        if (t.count) exists.count = t.count;
+        if (t.cat) exists.cat = t.cat;
+        sum.dupTrends++;
+      } else {
+        d.trends.push({ cat: t.cat, title: t.title, count: t.count });
+        sum.trends++;
+      }
+    });
+
+    parsed.notifies.forEach(function (n) {
+      var dup = d.notifies.some(function (x) { return x.avatar === n.avatar && x.text === n.text; });
+      if (dup) { sum.dupNotifies++; return; }
+      d.notifies.push({ avatar: n.avatar, title: '为你推荐的帖子', text: n.text });
+      sum.notifies++;
+    });
+
+    parsed.dms.forEach(function (dm) {
+      var dup = d.dms.some(function (x) { return x.name === dm.name && x.date === dm.date && x.text === dm.text; });
+      if (dup) { sum.dupDms++; return; }
+      d.dms.push(dm);
+      sum.dms++;
+    });
+
+    sum.found = sum.posts + sum.dupPosts + sum.trends + sum.dupTrends + sum.notifies + sum.dupNotifies + sum.dms + sum.dupDms;
+    return sum;
+  }
+
+  function importHpgBlock(body) {
+    var world = detectHpgWorld(body);
+    var d = CONTENT[world];
+    var parsed = parseHpgBlock(body, world);
+    var sum = { world: world, type: 'hpg', counts: {}, infos: {}, found: parsed.found };
+    if (!parsed.found) return sum;
+    Object.keys(parsed.posts).forEach(function (acc) {
+      d.timelines[acc] = parsed.posts[acc];
+      sum.counts[acc] = parsed.posts[acc].length;
+    });
+    Object.keys(parsed.infos).forEach(function (acc) {
+      var pf = parsed.infos[acc], merged = d.info[acc] || {};
+      ['name', 'handle', 'avatar', 'bio', 'loc'].forEach(function (k) { if (pf[k]) merged[k] = pf[k]; });
+      d.info[acc] = merged;
+      sum.infos[acc] = merged;
+    });
+    return sum;
+  }
+
+  function applyInfoToCfg(cfg, info) {
+    if (!cfg || !info) return;
+    ['name', 'handle', 'avatar', 'bio', 'loc'].forEach(function (k) {
+      if (typeof info[k] === 'string' && info[k] !== '') cfg[k] = info[k];
+    });
+  }
+
+  function syncPersonaBio(world, acc, bio) {
+    if (!bio) return;
+    var store = readPersonaStore();
+    if (store && store[world] && store[world][acc] && typeof store[world][acc] === 'object') {
+      store[world][acc].bio = bio;
+      writePersonaStore(store);
+    }
+  }
+
+  function hydrateWorlds() {
+    ['old', 'new'].forEach(function (key) {
+      var W = WORLDS[key];
+      var d = CONTENT[key] || emptyContent();
+      W.groups = d.groups;
+      W.trends = d.trends;
+      W.notifies = d.notifies;
+      W.dms = normalizeDms(d.dms);
+      W.userTimeline = d.timelines.user || [];
+      var accs = key === 'old' ? ['ren', 'alt'] : ['xiu', 'v'];
+      accs.forEach(function (acc) {
+        var cfg = W.cfg[acc];
+        if (!cfg) return;
+        cfg.timeline = d.timelines[acc] || [];
+        applyInfoToCfg(cfg, d.info[acc]);
+      });
+    });
+  }
+
+  function applyImportedWorld(key, infoUpdates) {
+    var W = WORLDS[key], d = CONTENT[key];
+    W.groups = d.groups;
+    W.trends = d.trends;
+    W.notifies = d.notifies;
+    W.dms = normalizeDms(d.dms);
+    W.userTimeline = d.timelines.user || [];
+    var accs = key === 'old' ? ['ren', 'alt'] : ['xiu', 'v'];
+    accs.forEach(function (acc) {
+      if (W.cfg[acc]) W.cfg[acc].timeline = d.timelines[acc] || [];
+    });
+    var upd = infoUpdates && infoUpdates[key];
+    if (upd) {
+      Object.keys(upd).forEach(function (acc) {
+        if (!W.cfg[acc]) return;
+        applyInfoToCfg(W.cfg[acc], upd[acc]);
+        if (upd[acc].bio) syncPersonaBio(key, acc, upd[acc].bio);
+      });
+    }
+  }
+
+  function loadContentStore() {
+    try {
+      var raw = localStorage.getItem(CONTENT_KEY);
+      if (raw) CONTENT = normalizeContentStore(JSON.parse(raw));
+    } catch (e) {
+      CONTENT = { old: emptyContent(), 'new': emptyContent() };
+    }
+    hydrateWorlds();
+  }
+
+  function saveContentStore() {
+    try { localStorage.setItem(CONTENT_KEY, JSON.stringify(CONTENT)); return true; } catch (e) { return false; }
+  }
+
+  function extractImportBlocks(text) {
+    var out = [], re = /<(tw|hpg)>([\s\S]*?)<\/\1>/gi, m;
+    while ((m = re.exec(String(text || '')))) {
+      out.push({ type: m[1].toLowerCase(), body: m[2] });
+    }
+    return out;
+  }
+
+  function worldLabel(key) { return key === 'new' ? '修' : '薛山烬'; }
+
+  function accLabel(wk, acc) {
+    if (acc === 'user') return Z_CONFIG.user.name;
+    var c = WORLDS[wk] && WORLDS[wk].cfg[acc];
+    return (c && c.name) || acc;
+  }
+
+  function buildImportMessage(results) {
+    var segs = [];
+    ['old', 'new'].forEach(function (wk) {
+      var list = results.filter(function (r) { return r.world === wk; });
+      if (!list.length) return;
+      var parts = [], total = 0;
+      list.forEach(function (r) {
+        if (r.type === 'tw') {
+          total += r.posts + r.trends + r.notifies + r.dms;
+          var p = [];
+          if (r.posts) p.push(r.posts + ' 条推文');
+          if (r.trends) p.push(r.trends + ' 条趋势');
+          if (r.notifies) p.push(r.notifies + ' 条通知');
+          if (r.dms) p.push(r.dms + ' 条私信');
+          if (p.length) parts.push(p.join('、'));
+        } else if (r.type === 'hpg') {
+          var c = r.counts || {}, sub = [];
+          Object.keys(c).forEach(function (acc) { total += c[acc]; sub.push(accLabel(wk, acc) + ' ' + c[acc] + ' 条'); });
+          if (sub.length) parts.push('主页推文（' + sub.join('、') + '）');
+        }
+      });
+      segs.push('「' + worldLabel(wk) + '」视角：' + (total ? parts.join('；') : '内容已存在，未重复导入'));
+    });
+    return segs.join(' ｜ ');
+  }
+
+  function importBlocks(blocks) {
+    var backup = cloneData(CONTENT);
+    var results = [];
+    blocks.forEach(function (b) {
+      var r = b.type === 'tw' ? importTwBlock(b.body) : importHpgBlock(b.body);
+      if (r && r.found) results.push(r);
+    });
+    if (!results.length) return { ok: false, reason: 'empty' };
+
+    var anyChange = results.some(function (r) {
+      if (r.type === 'hpg') return true;
+      return (r.posts + r.trends + r.notifies + r.dms) > 0;
+    });
+    var message = buildImportMessage(results);
+    if (!anyChange) return { ok: true, message: message };
+
+    if (!saveContentStore()) {
+      if (backup) CONTENT = normalizeContentStore(backup);
+      hydrateWorlds();
+      loadUserProfile();
+      loadPersonaProfiles();
+      applyWorld(STATE.world, STATE.perspective);
+      return { ok: false, reason: 'quota' };
+    }
+
+    var infoUpdates = {}, touched = [];
+    results.forEach(function (r) {
+      if (touched.indexOf(r.world) < 0) touched.push(r.world);
+      if (r.type === 'hpg' && r.infos) {
+        infoUpdates[r.world] = infoUpdates[r.world] || {};
+        Object.keys(r.infos).forEach(function (acc) { infoUpdates[r.world][acc] = r.infos[acc]; });
+      }
+    });
+    touched.forEach(function (k) { applyImportedWorld(k, infoUpdates); });
+
+    var target = touched.indexOf(STATE.world) >= 0 ? STATE.world : touched[0];
+    STATE.world = target;
+    STATE.perspective = target === 'old' ? 'xue' : 'xiu';
+    applyWorld(target, STATE.perspective);
+    switchPanel('tab-home');
+    return { ok: true, message: message };
+  }
+
+  /* ---------- 图标路径 ---------- */
+  var PATH = {
+    reply: 'M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01z',
+    rt: 'M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z',
+    heart: 'M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z',
+    heartFilled: 'M20.884 13.19c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3C7.121 18.31 4.471 15.67 3.116 13.19 1.756 10.69 1.706 8.33 2.603 6.52c.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z',
+    views: 'M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z',
+    tick: 'M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.79-4-4-4-.495 0-.965.084-1.4.238C14.55 2.465 13.18 1.59 11.6 1.59c-1.58 0-2.95.875-3.6 2.148-.435-.154-.905-.238-1.4-.238-2.21 0-4 1.79-4 4 0 .495.084.965.238 1.4-1.273.65-2.148 2.02-2.148 3.6 0 1.58.875 2.95 2.148 3.6-.154.435-.238.905-.238 1.4 0 2.21 1.79 4 4 4 .495 0 .965-.084 1.4-.238.65 1.273 2.02 2.148 3.6 2.148 1.58 0 2.95-.875 3.6-2.148.435.154.905.238 1.4.238 2.21 0 4-1.79 4-4 0-.495-.084-.965-.238-1.4 1.273-.65 2.148-2.02 2.148-3.6zM10.73 17.07l-4.59-4.58 1.42-1.42 3.17 3.17 7.17-7.17 1.42 1.42-8.59 8.58z',
+    moon: 'M12 11.807A9.002 9.002 0 0 1 10.049 2a9.942 9.942 0 0 0-5.12 2.735c-3.905 3.905-3.905 10.237 0 14.142 3.906 3.906 10.237 3.905 14.143 0a9.946 9.946 0 0 0 2.735-5.119A9.003 9.003 0 0 1 12 11.807z',
+    sun: 'M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z'
+  };
+
+  /* ---------- 基础工具 ---------- */
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function emptyHtml(msg) {
+    return '<div class="x-empty">' + esc(msg) + '</div>';
+  }
+
+  /* 与原 x.html 一致：把内容写入宿主页面的聊天输入框（若存在） */
+  function injectText(str) {
+    var box = $('mufy_chat_input_box');
+    var input = box ? box.querySelector('textarea') : null;
+    if (!input) return;
+    var setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+    var cur = input.value || '';
+    setter.call(input, cur ? cur + '\n' + str : str);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+  }
+
+  var toastTimer = null;
+  function showToast(msg, ms) {
+    var t = $('TOAST_MSG');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = 'block';
+    t.style.maxWidth = '86%';
+    t.style.textAlign = 'center';
+    t.style.whiteSpace = 'normal';
+    t.style.lineHeight = '1.5';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = 'none'; }, ms || 2000);
+  }
+
+  /* ============================================================
+     主题：白天 / 黑夜（记忆在 localStorage）
+     ============================================================ */
+  function updateThemeUi() {
+    var dark = STATE.theme === 'dark';
+    var d = dark ? PATH.moon : PATH.sun;
+    var mobileIcon = $('Z_SWITCH_BTN');
+    if (mobileIcon) {
+      var mp = mobileIcon.querySelector('path');
+      if (mp) mp.setAttribute('d', d);
+    }
+    var desktopBtn = $('BTN_THEME_DESKTOP');
+    if (desktopBtn) {
+      var dp = desktopBtn.querySelector('path');
+      if (dp) dp.setAttribute('d', d);
+      var label = $('THEME_LABEL_DESKTOP');
+      if (label) label.textContent = dark ? '夜间模式' : '白天模式';
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    STATE.theme = theme === 'light' ? 'light' : 'dark';
+    var dark = STATE.theme === 'dark';
+    APP.classList.toggle('censy-dark-mode', dark);
+    document.documentElement.classList.toggle('x-light', !dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    updateThemeUi();
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, STATE.theme); } catch (e) {}
+    }
+  }
+
+  function initTheme() {
+    var saved = 'dark';
+    try { saved = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+    applyTheme(saved, false);
+  }
+
+  function toggleTheme() {
+    applyTheme(STATE.theme === 'dark' ? 'light' : 'dark', true);
+  }
+
+  /* ============================================================
+     帖子流（时间线）
+     ============================================================ */
+  function commentHtml(c) {
+    var cav = c.avatar || '';
+    var cavClk = accByAvatar(cav) ? ' censy-click-avatar' : '';
+    return '<div class="Mm_single_comment">' +
+      '<div class="c-avatar' + cavClk + '" data-avatar="' + esc(cav) + '" style="background-image:url(\'' + esc(cav) + '\')"></div>' +
+      '<div class="c-info"><span class="c-name">' + esc(c.name) + '</span><span class="c-text">' + esc(c.text) + '</span></div>' +
+      '</div>';
+  }
+
+  function collectFeed() {
+    var W = CURRENT();
+    var list = [];
+    W.groups.forEach(function (group, gi) {
+      (group.posts || []).forEach(function (p, pi) {
+        if (STATE.feed === 'following' && W.following.indexOf(p.name) < 0) return;
+        list.push({ p: p, label: group.label, key: 'k' + gi + '_' + pi });
+      });
+    });
+    return list;
+  }
+
+  /* —— 手机模板（x.html 的 Cmtt_post 结构） —— */
+  function mobilePostHtml(item) {
+    var p = item.p;
+    var comments = (p.comments || []).map(commentHtml).join('');
+    var media = p.imgDesc ? '<div class="Cmtt_post_imgbox">[配图：' + esc(p.imgDesc) + ']</div>' : '';
+    return '<div class="Cmtt_post" data-key="' + item.key + '" data-idx="' + esc(p.id) + '">' +
+      '<div class="Cmtt_post_avatar' + (accByAvatar(p.avatar) ? ' censy-click-avatar' : '') + '" data-avatar="' + esc(p.avatar) + '" style="background-image:url(\'' + esc(p.avatar) + '\')"></div>' +
+      '<div class="Cmtt_post_content">' +
+        '<div class="Cmtt_post_header">' +
+          '<span class="Cmtt_post_name">' + esc(p.name) + '</span>' +
+          '<svg class="blue_tick" viewBox="0 0 24 24"><path d="' + PATH.tick + '"></path></svg>' +
+          '<span class="Cmtt_post_id">' + esc(p.handle) + '</span>' +
+          '<span class="Cmtt_post_time">' + esc(item.label) + '</span>' +
+        '</div>' +
+        '<div class="Cmtt_post_text">' + esc(p.text) + '</div>' +
+        media +
+        '<div class="Cmtt_post_actions">' +
+          '<div class="Cmtt_action_item ACT_REPLY"><svg viewBox="0 0 24 24"><path d="' + PATH.reply + '"></path></svg><span>' + esc(p.replies) + '</span></div>' +
+          '<div class="Cmtt_action_item ACT_RT"><svg viewBox="0 0 24 24"><path d="' + PATH.rt + '"></path></svg><span>' + esc(p.retweets) + '</span></div>' +
+          '<div class="Cmtt_action_item ACT_LIKE"><svg viewBox="0 0 24 24"><path d="' + PATH.heart + '"></path></svg><span class="like-num">' + esc(p.likes) + '</span></div>' +
+          '<div class="Cmtt_action_item"><svg viewBox="0 0 24 24"><path d="' + PATH.views + '"></path></svg><span>' + esc(p.views) + '</span></div>' +
+        '</div>' +
+        '<div class="Mm_comment_area">' +
+          '<div class="Mm_comment_list">' + comments + '</div>' +
+          '<div class="Mm_comment_input_box">' +
+            '<input type="text" placeholder="发布你的回复...">' +
+            '<button class="ACT_SEND_REPLY" type="button">回复</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* —— 电脑模板（test.html 的 post 结构 + 同一个 x.html 评论数据） —— */
+  function desktopPostHtml(item) {
+    var p = item.p;
+    var handle = String(p.handle || '').replace(/^@+/, '');
+    var cap = String(p.imgDesc || '').replace(/^\[/, '').replace(/\]$/, '');
+    var media = cap ? '<div class="media"><div class="cap">' + esc(cap) + '</div></div>' : '';
+    var comments = (p.comments || []).map(commentHtml).join('');
+    return '<article class="post" data-key="' + item.key + '" data-idx="' + esc(p.id) + '">' +
+      '<img class="ava' + (accByAvatar(p.avatar) ? ' censy-click-avatar' : '') + '" data-avatar="' + esc(p.avatar) + '" src="' + esc(p.avatar) + '" alt="">' +
+      '<div class="body">' +
+        '<div class="topline">' +
+          '<span class="mask-name" data-name="' + esc(p.name) + '"></span>' +
+          '<span class="id">@' + esc(handle) + '</span>' +
+          '<span class="more">⋯</span>' +
+        '</div>' +
+        '<div class="txt">' + esc(p.text) + '</div>' +
+        media +
+        '<div class="Mm_comment_area">' +
+          '<div class="Mm_comment_list">' + comments + '</div>' +
+          '<div class="Mm_comment_input_box">' +
+            '<input type="text" placeholder="发布你的回复...">' +
+            '<button class="ACT_SEND_REPLY" type="button">回复</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<div class="act ACT_REPLY"><svg viewBox="0 0 24 24">' + ICON.comment + '</svg><span>' + esc(p.replies) + '</span></div>' +
+          '<div class="act rt ACT_RT"><svg viewBox="0 0 24 24">' + ICON.retweet + '</svg><span>' + esc(p.retweets) + '</span></div>' +
+          '<div class="act lk ACT_LIKE"><svg viewBox="0 0 24 24">' + ICON.like + '</svg><span class="like-num">' + esc(p.likes) + '</span></div>' +
+          '<div class="act"><svg viewBox="0 0 24 24">' + ICON.view + '</svg><span>' + esc(p.views) + '</span></div>' +
+          '<div class="act"><svg viewBox="0 0 24 24">' + ICON.share + '</svg></div>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderPosts() {
+    var box = $('post-list-container');
+    var items = collectFeed();
+    var html = items.map(function (item) {
+      return STATE.layout === 'desktop' ? desktopPostHtml(item) : mobilePostHtml(item);
+    }).join('');
+    box.innerHTML = html || emptyHtml('这里还没有内容');
+  }
+
+  /* 回复框展开 / 收起 */
+  function toggleReply(wrap) {
+    var area = wrap.querySelector('.Mm_comment_area');
+    if (!area) return;
+    var input = area.querySelector('.Mm_comment_input_box input');
+    if (STATE.layout === 'desktop') {
+      var box = area.querySelector('.Mm_comment_input_box');
+      if (!box) return;
+      var willOpen = !box.classList.contains('x-open');
+      box.classList.toggle('x-open', willOpen);
+      if (willOpen && input) input.focus();
+    } else {
+      var open = !area.classList.contains('x-open');
+      area.classList.toggle('x-open', open);
+      if (open && input) input.focus();
+    }
+  }
+
+  /* 提交回复（写入本地 + 回传宿主输入框） */
+  function submitReply(wrap) {
+    var area = wrap.querySelector('.Mm_comment_area');
+    var inp = area ? area.querySelector('.Mm_comment_input_box input') : null;
+    var list = area ? area.querySelector('.Mm_comment_list') : null;
+    if (!inp || !list) return;
+    var text = inp.value.trim();
+    if (!text) return;
+    var me = Z_CONFIG.user;
+    list.insertAdjacentHTML('beforeend', commentHtml({ avatar: me.avatar, name: me.name, text: text }));
+    injectText('$回复第' + wrap.getAttribute('data-idx') + '条帖子：' + text);
+    inp.value = '';
+    if (STATE.layout === 'desktop') {
+      var box = area.querySelector('.Mm_comment_input_box');
+      if (box) box.classList.remove('x-open');
+    } else {
+      area.classList.remove('x-open');
+    }
+  }
+
+  /* ============================================================
+     趋势 / 通知 / 私信列表（移动端面板 + 桌面端右栏共用同一批数据）
+     ============================================================ */
+  function trendHtml(t) {
+    return '<div class="Mg_trend_item">' +
+      '<div class="Mg_trend_category">' + esc(t.cat) + '</div>' +
+      '<div class="Mg_trend_title">' + esc(t.title) + '</div>' +
+      '<div class="Mg_trend_count">' + esc(t.count) + '</div>' +
+      '</div>';
+  }
+
+  function renderTrends() {
+    var q = STATE.search.trim().toLowerCase();
+    var list = CURRENT().trends.filter(function (t) {
+      if (!q) return true;
+      return (t.title + ' ' + t.cat).toLowerCase().indexOf(q) >= 0;
+    });
+    var big = $('trend-list-container');
+    var side = $('trend-list-side');
+    if (big) big.innerHTML = list.length ? list.map(trendHtml).join('') : emptyHtml(q ? '没有找到与「' + STATE.search.trim() + '」相关的趋势' : '还没有趋势');
+    if (side) side.innerHTML = list.length ? list.slice(0, SIDE_LIMIT.trend).map(trendHtml).join('') : emptyHtml(q ? '没有找到相关趋势' : '暂无趋势');
+  }
+
+  function notifyHtml(n) {
+    return '<div class="Tt_notify_item">' +
+      '<div class="Cmtt_post_avatar" style="background-image:url(\'' + esc(n.avatar) + '\')"></div>' +
+      '<div class="Tt_notify_body">' +
+        '<div class="Tt_notify_title">' + esc(n.title) + '</div>' +
+        '<div class="Tt_notify_text">' + esc(n.text) + '</div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function renderNotifies() {
+    var big = $('notify-list-container');
+    var side = $('notify-list-side');
+    var list = CURRENT().notifies;
+    if (big) big.innerHTML = list.length ? list.map(notifyHtml).join('') : emptyHtml('还没有通知');
+    if (side) side.innerHTML = list.length ? list.slice(0, SIDE_LIMIT.notify).map(notifyHtml).join('') : emptyHtml('暂无通知');
+  }
+
+  function dmHtml(d) {
+    return '<div class="Dm_item ACT_OPEN_DM" data-id="' + esc(d.id) + '">' +
+      '<div class="Cmtt_post_avatar" style="background-image:url(\'' + esc(d.avatar) + '\')"></div>' +
+      '<div class="Dm_info">' +
+        '<div class="Dm_name_row">' +
+          '<span class="name">' + esc(d.name) + ' <span class="handle">' + esc(d.handle) + '</span></span>' +
+          '<span class="handle">' + esc(d.date) + '</span>' +
+        '</div>' +
+        '<div class="Dm_preview">' + esc(d.text) + '</div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function renderDms() {
+    var big = $('dm-list-container');
+    var side = $('dm-list-side');
+    var list = CURRENT().dms;
+    if (big) big.innerHTML = list.length ? list.map(dmHtml).join('') : emptyHtml('还没有私信');
+    if (side) side.innerHTML = list.length ? list.slice(0, SIDE_LIMIT.dm).map(dmHtml).join('') : emptyHtml('暂无私信');
+  }
+
+  /* ============================================================
+     面板切换（首页 / 探索 / 通知 / 私信）
+     ============================================================ */
+  function feedSubText() {
+    return STATE.feed === 'following' ? '你关注的账号' : '为你推荐';
+  }
+
+  function switchPanel(target) {
+    if (!PANEL_META[target]) return;
+    STATE.panel = target;
+    closeProfile();
+
+    Array.prototype.forEach.call(document.querySelectorAll('.Ks_panel'), function (el) {
+      el.classList.toggle('active', el.id === target);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.x-nav-item[data-target]'), function (el) {
+      el.classList.toggle('active', el.getAttribute('data-target') === target);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.Z_CONFIG_nav .nav-btn'), function (el) {
+      el.classList.toggle('active', el.getAttribute('data-target') === target);
+    });
+
+    var meta = PANEL_META[target];
+    var title = $('X_MAIN_TITLE');
+    var sub = $('X_MAIN_SUB');
+    if (title) title.textContent = meta.title;
+    if (sub) sub.textContent = target === 'tab-home' ? feedSubText() : meta.sub;
+
+    var tabs = $('X_TABS');
+    if (tabs) tabs.classList.toggle('x-hide', target !== 'tab-home');
+
+    var main = document.querySelector('.Tuan_init_main');
+    if (main) main.scrollTop = 0;
+  }
+
+  /* ============================================================
+     个人主页（原 x.html 的 renderView，增加主题 / 账号高亮适配）
+     ============================================================ */
+  function profileMediaHtml(p) {
+    if (p.type === 'image') {
+      return '<div class="Mg_Post_Media"><div class="Mg_Media_Img">' + esc(p.imgDesc) + '</div></div>';
+    }
+    if (p.type === 'link') {
+      return '<div class="Mg_Post_Media">' +
+        '<a href="#" class="Mg_Media_Link" onclick="event.preventDefault()">' +
+          '<div class="Mg_Link_Img"><svg viewBox="0 0 24 24"><path d="M11.96 14.945c-.067 0-.136-.01-.203-.027-1.13-.318-2.097-.986-2.795-1.932-.832-1.125-1.176-2.508-.968-3.893s.942-2.605 2.068-3.438l3.53-2.608c2.322-1.716 5.61-1.224 7.33 1.1.83 1.127 1.175 2.51.967 3.895s-.943 2.605-2.07 3.439l-1.48 1.094c-.333.246-.804.175-1.05-.158-.246-.334-.176-.804.158-1.05l1.48-1.095c.803-.592 1.327-1.463 1.476-2.45.148-.988-.098-1.975-.69-2.778-1.225-1.656-3.572-2.01-5.23-.784l-3.53 2.608c-.802.593-1.326 1.464-1.475 2.45-.15.99.097 1.975.69 2.778.498.675 1.187 1.15 1.992 1.377.4.114.633.528.52.928-.092.33-.394.547-.722.547z"></path><path d="M7.27 22.054c-1.61 0-3.197-.735-4.225-2.125-.832-1.127-1.176-2.51-.968-3.894s.943-2.605 2.07-3.438l1.478-1.094c.334-.245.805-.175 1.05.158s.177.804-.157 1.05l-1.48 1.095c-.803.593-1.326 1.464-1.475 2.45-.148.99.097 1.975.69 2.778 1.225 1.657 3.57 2.01 5.23.785l3.528-2.608c.804-.592 1.327-1.464 1.476-2.45.148-.99-.098-1.975-.69-2.778-.498-.676-1.188-1.15-1.993-1.378-.4-.113-.633-.527-.52-.927.112-.4.528-.63.926-.522 1.13.318 2.096.986 2.794 1.932.833 1.126 1.177 2.508.968 3.893s-.942 2.605-2.068 3.438l-3.53 2.608c-.933.693-2.023 1.026-3.105 1.026z"></path></svg></div>' +
+          '<div class="Mg_Link_Info">' +
+            '<div class="Mg_Link_Title">' + esc(p.linkTitle || '') + '</div>' +
+            '<div class="Mg_Link_Desc">' + esc(p.linkDesc || '') + '</div>' +
+          '</div>' +
+        '</a>' +
+      '</div>';
+    }
+    if (p.type === 'music') {
+      return '<div class="Mg_Post_Media">' +
+        '<div class="Mg_Media_Music">' +
+          '<div class="Mg_Music_Cover"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path></svg></div>' +
+          '<div class="Mg_Music_Info">' +
+            '<div class="Mg_Music_Title">' + esc(p.songName || '') + '</div>' +
+            '<div class="Mg_Music_Artist">' + esc(p.artist || '') + '</div>' +
+          '</div>' +
+          '<div class="Mg_Music_Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>' +
+        '</div>' +
+      '</div>';
+    }
+    return '';
+  }
+
+  function profilePostHtml(data, p, postNum) {
+    var comments = (p.comments || []).map(commentHtml).join('');
+    return '<div class="Mg_Post_Wrapper">' +
+      '<div class="Mg_Post">' +
+        '<div class="Mg_Post_Avatar" style="background-image:' + (data.avatar ? "url('" + esc(data.avatar) + "')" : 'none') + ';"></div>' +
+        '<div class="Mg_Post_Body">' +
+          '<div class="Mg_Post_Header">' +
+            '<span class="Mg_Post_Name">' + esc(data.name) + '</span>' +
+            '<span class="Mg_Post_Handle">· ' + esc(p.time) + '</span>' +
+          '</div>' +
+          (p.text ? '<div class="Mg_Post_Text">' + esc(p.text) + '</div>' : '') +
+          profileMediaHtml(p) +
+          '<div class="Mg_Post_Actions">' +
+            '<div class="Mg_Action_Icon ACT_REPLY_BTN" data-id="' + esc(p.id) + '"><svg viewBox="0 0 24 24"><path d="' + PATH.reply + '"></path></svg><span>' + esc(p.replies) + '</span></div>' +
+            '<div class="Mg_Action_Icon"><svg viewBox="0 0 24 24"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path></svg><span>' + esc(p.rt) + '</span></div>' +
+            '<div class="Mg_Action_Icon"><svg viewBox="0 0 24 24"><path d="' + PATH.heart + '"></path></svg><span>' + esc(p.likes) + '</span></div>' +
+            '<div class="Mg_Action_Icon"><svg viewBox="0 0 24 24"><path d="' + PATH.views + '"></path></svg></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="Mm_comment_area" id="CMT_AREA_' + p.id + '">' +
+        '<div class="Mm_comment_list" id="CMT_LIST_' + p.id + '">' + comments + '</div>' +
+        '<div class="Mm_comment_input_box">' +
+          '<input type="text" id="REPLY_INP_' + p.id + '" placeholder="发布你的回复...">' +
+          '<button class="ACT_SEND_REPLY" type="button" data-id="' + esc(p.id) + '" data-name="' + esc(data.name) + '" data-idx="' + postNum + '">回复</button>' +
+        '</div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function renderProfile(accKey) {
+    var W = CURRENT();
+    var data = W.cfg[accKey];
+    if (!data) return;
+    STATE.profile = accKey;
+
+    $('PROF_BG_V6').style.backgroundImage = data.bg ? "url('" + data.bg + "')" : 'none';
+    $('PROF_BG_V6').classList.toggle('is-editable', accKey === 'user');
+    $('PROF_AVATAR_V6').style.backgroundImage = data.avatar ? "url('" + data.avatar + "')" : 'none';
+    $('PROF_NAME_V6').textContent = data.name;
+    $('PROF_HANDLE_V6').textContent = data.handle;
+
+    var bioEl = $('PROF_BIO_V6');
+    bioEl.textContent = data.bio || '';
+    bioEl.style.display = data.bio ? '' : 'none';
+
+    var locEl = $('PROF_LOC_V6');
+    locEl.textContent = data.loc || '';
+    if (locEl.parentElement) locEl.parentElement.style.display = data.loc ? '' : 'none';
+    var joinEl = $('PROF_JOIN_V6');
+    joinEl.textContent = data.join || '';
+    if (joinEl.parentElement) joinEl.parentElement.style.display = data.join ? '' : 'none';
+
+    var followingEl = $('PROF_FOLLOWING_V6');
+    followingEl.innerHTML = '<strong>' + esc(data.following) + '</strong> 正在关注';
+    followingEl.style.display = data.following ? '' : 'none';
+    var followersEl = $('PROF_FOLLOWERS_V6');
+    followersEl.innerHTML = '<strong>' + esc(data.followers) + '</strong> 关注者';
+    followersEl.style.display = data.followers ? '' : 'none';
+
+    var btn = $('PROF_BTN_V6');
+    btn.textContent = data.btnText || '';
+    btn.classList.toggle('is-self', accKey === 'user');
+
+    /* 账号菜单高亮当前查看的账号 */
+    Array.prototype.forEach.call(document.querySelectorAll('#ACCOUNT_MENU_V6 .Z_Menu_Item'), function (el) {
+      el.classList.toggle('is-active', el.getAttribute('data-acc') === accKey);
+    });
+
+    var timeline = accKey === 'user' ? (W.userTimeline || []) : (data.timeline || []);
+    var listNode = $('POST_LIST_V6');
+    listNode.innerHTML = timeline.map(function (p, index) {
+      return profilePostHtml(data, p, index + 1);
+    }).join('') || emptyHtml('还没有发布过推文');
+  }
+
+  /* 只有这些账号允许「点头像进主页」：薛山烬视角 = 厄弋 / 你说我的爱像溃疡 / user；修视角 = 修 / V / user；其余账号不设头像跳转 */
+  var PROFILE_AVATAR_ACC = { old: ['ren', 'alt', 'user'], 'new': ['xiu', 'v', 'user'] };
+
+  /* 头像地址 → 账号 key；不在当前视角白名单里一律返回 ''（不可点击） */
+  function accByAvatar(av) {
+    if (!av) return '';
+    var W = CURRENT();
+    var allow = PROFILE_AVATAR_ACC[W.key] || [];
+    for (var i = 0; i < allow.length; i++) {
+      var d = W.cfg[allow[i]];
+      if (d && d.avatar && d.avatar === av) return allow[i];
+    }
+    return '';
+  }
+
+  function openProfile(acc) {
+    renderProfile(acc || 'user');
+    $('view-timeline').classList.add('hidden');
+    $('view-profile').classList.remove('hidden');
+    $('SCROLL_AREA_V6').scrollTop = 0;
+    closeMenu();
+    closeCompose();
+    closeDmDetail();
+    closeEditProfile();
+    closePersonaEdit();
+  }
+
+  function closeProfile() {
+    closeEditProfile();
+    closePersonaEdit();
+    var pv = $('view-profile');
+    if (pv) pv.classList.add('hidden');
+    var tv = $('view-timeline');
+    if (tv) tv.classList.remove('hidden');
+  }
+
+  function closeMenu() {
+    var box = $('ACCOUNT_MENU_V6');
+    if (box) box.style.display = 'none';
+  }
+
+  /* ============================================================
+     编辑个人资料（仅「user」自己的主页可用，修改记忆在 localStorage）
+     ============================================================ */
+  var USER_KEY = 'xweb-user-profile-v2';
+  var USER_FIELDS = ['name', 'handle', 'bio', 'loc', 'join', 'followers'];
+  var EDIT_AVATAR_DRAFT = '';   /* 弹窗里新选的头像（保存后才写回） */
+
+  /* 启动时读取上次保存的资料改动 */
+  function loadUserProfile() {
+    try {
+      var raw = localStorage.getItem(USER_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return;
+      USER_FIELDS.forEach(function (k) {
+        if (typeof saved[k] === 'string' && saved[k] !== '') Z_CONFIG.user[k] = saved[k];
+      });
+      if (typeof saved.avatar === 'string' && saved.avatar) Z_CONFIG.user.avatar = saved.avatar;
+      if (typeof saved.bg === 'string' && saved.bg) Z_CONFIG.user.bg = saved.bg;
+    } catch (e) {}
+    syncUserChrome();
+  }
+
+  function saveUserProfile() {
+    var data = { avatar: Z_CONFIG.user.avatar, bg: Z_CONFIG.user.bg };
+    USER_FIELDS.forEach(function (k) { data[k] = Z_CONFIG.user[k]; });
+    try { localStorage.setItem(USER_KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
+  }
+
+  /* 本地图片 → 压缩后的 dataURL（头像方形居中裁切；背景图保持比例限制最大边） */
+  function compressImageFile(file, opt, cb) {
+    if (!file) return;
+    if (file.type && file.type.indexOf('image/') !== 0) { cb('请选择图片文件'); return; }
+    var reader = new FileReader();
+    reader.onerror = function () { cb('读取图片失败，请重试'); };
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = function () { cb('无法解析这张图片，请换一张'); };
+      img.onload = function () {
+        var sw = img.naturalWidth, sh = img.naturalHeight;
+        if (!sw || !sh) { cb('无法解析这张图片，请换一张'); return; }
+        var sx = 0, sy = 0, cw = sw, ch = sh;
+        if (opt.square) {
+          var side = Math.min(sw, sh);
+          sx = (sw - side) / 2; sy = (sh - side) / 2; cw = side; ch = side;
+        }
+        var k = Math.min(1, opt.maxW / cw, opt.maxH / ch);
+        var dw = Math.max(1, Math.round(cw * k)), dh = Math.max(1, Math.round(ch * k));
+        var cv = document.createElement('canvas');
+        cv.width = dw; cv.height = dh;
+        var ctx = cv.getContext('2d');
+        if (!ctx) { cb('图片处理失败'); return; }
+        ctx.drawImage(img, sx, sy, cw, ch, 0, 0, dw, dh);
+        var url = '';
+        try { url = cv.toDataURL('image/webp', opt.quality); } catch (e) {}
+        if (!url || url.indexOf('data:image/webp') !== 0) {
+          try { url = cv.toDataURL('image/jpeg', opt.quality); } catch (e2) {}
+        }
+        if (!url || url.indexOf('data:image/') !== 0) { cb('图片处理失败'); return; }
+        cb(null, url);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* 换头像：先存草稿，点「保存」才生效 */
+  function handleAvatarFile(file) {
+    if (!file) return;
+    compressImageFile(file, { square: true, maxW: 400, maxH: 400, quality: 0.86 }, function (err, url) {
+      if (err) { setEditError(err); return; }
+      if (url.length > 1200000) { setEditError('头像图片太大，请换一张小一点的图片'); return; }
+      EDIT_AVATAR_DRAFT = url;
+      $('EDIT_PROF_AVATAR').style.backgroundImage = "url('" + url + "')";
+      setEditError('');
+    });
+  }
+
+  /* 换背景图：点了主页背景图后立即生效并缓存到本地 */
+  function handleBgFile(file) {
+    if (!file) return;
+    compressImageFile(file, { square: false, maxW: 1440, maxH: 900, quality: 0.82 }, function (err, url) {
+      if (err) { showToast(err); return; }
+      if (url.length > 2400000) { showToast('背景图太大，请换一张小一点的图片'); return; }
+      var u = Z_CONFIG.user, oldBg = u.bg;
+      u.bg = url;
+      if (!saveUserProfile()) { u.bg = oldBg; showToast('保存失败：本地存储空间不足，请换一张更小的图'); return; }
+      renderProfile('user');
+      showToast('背景图已更新');
+    });
+  }
+
+  /* 把 user 的头像 / 昵称 / ID 同步到左侧栏、手机顶栏、主页账号菜单 */
+  function syncUserChrome() {
+    var u = Z_CONFIG.user;
+    var chipImg = document.querySelector('.x-side-profile img');
+    if (chipImg) chipImg.src = u.avatar;
+    var chipName = document.querySelector('.x-side-profile .n');
+    if (chipName) chipName.textContent = u.name;
+    var chipId = document.querySelector('.x-side-profile .id');
+    if (chipId) chipId.textContent = u.handle;
+
+    var headerAva = document.querySelector('.cold_tank_header .avatar-box');
+    if (headerAva) {
+      headerAva.setAttribute('data-avatar', u.avatar);
+      headerAva.style.backgroundImage = "url('" + u.avatar + "')";
+      headerAva.setAttribute('title', u.name);
+    }
+
+    var menuItem = document.querySelector('#ACCOUNT_MENU_V6 .Z_Menu_Item[data-acc="user"]');
+    if (menuItem) {
+      var ma = menuItem.querySelector('.Z_Menu_Avatar');
+      if (ma) ma.style.backgroundImage = "url('" + u.avatar + "')";
+      var mn = menuItem.querySelector('.Z_Menu_Name');
+      if (mn) mn.textContent = u.name;
+      var mh = menuItem.querySelector('.Z_Menu_Handle');
+      if (mh) mh.textContent = u.handle;
+    }
+  }
+
+  function setEditError(msg) {
+    var el = $('EDIT_PROF_ERROR');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('is-show', !!msg);
+  }
+
+  function updateEditCounter() {
+    var bio = $('EDIT_PROF_BIO');
+    var cnt = $('EDIT_PROF_BIO_COUNT');
+    if (bio && cnt) cnt.textContent = bio.value.length + ' / ' + (bio.getAttribute('maxlength') || 80);
+  }
+
+  function updateEditPreview() {
+    var name = $('EDIT_PROF_NAME').value.trim() || '未命名';
+    var idRaw = $('EDIT_PROF_ID').value.trim().replace(/^@+/, '');
+    $('EDIT_PROF_PREVIEW_NAME').textContent = name;
+    $('EDIT_PROF_PREVIEW_HANDLE').textContent = idRaw ? '@' + idRaw : '@';
+  }
+
+  function openEditProfile() {
+    var modal = $('MODAL_EDIT_PROFILE');
+    if (!modal || STATE.profile !== 'user') return;
+    var u = Z_CONFIG.user;
+    $('EDIT_PROF_NAME').value = u.name || '';
+    $('EDIT_PROF_ID').value = String(u.handle || '').replace(/^@+/, '');
+    $('EDIT_PROF_BIO').value = u.bio || '';
+    $('EDIT_PROF_LOC').value = u.loc || '';
+    $('EDIT_PROF_JOIN').value = u.join || '';
+    $('EDIT_PROF_FOLLOWERS').value = u.followers || '';
+    $('EDIT_PROF_AVATAR').style.backgroundImage = u.avatar ? "url('" + u.avatar + "')" : 'none';
+    EDIT_AVATAR_DRAFT = u.avatar || '';
+    $('EDIT_AVATAR_FILE').value = '';
+    setEditError('');
+    updateEditCounter();
+    updateEditPreview();
+    modal.classList.add('is-open');
+    setTimeout(function () { $('EDIT_PROF_NAME').focus(); }, 80);
+  }
+
+  function closeEditProfile() {
+    var modal = $('MODAL_EDIT_PROFILE');
+    if (modal) modal.classList.remove('is-open');
+    EDIT_AVATAR_DRAFT = '';
+    if ($('EDIT_AVATAR_FILE')) $('EDIT_AVATAR_FILE').value = '';
+    setEditError('');
+  }
+
+  function submitEditProfile() {
+    var name = $('EDIT_PROF_NAME').value.trim();
+    var idRaw = $('EDIT_PROF_ID').value.trim().replace(/^@+/, '');
+    var bio = $('EDIT_PROF_BIO').value.trim();
+    var loc = $('EDIT_PROF_LOC').value.trim();
+    var join = $('EDIT_PROF_JOIN').value.trim();
+    var followers = $('EDIT_PROF_FOLLOWERS').value.trim();
+
+    if (!name) { setEditError('昵称不能为空'); $('EDIT_PROF_NAME').focus(); return; }
+    if (!idRaw) { setEditError('ID 不能为空'); $('EDIT_PROF_ID').focus(); return; }
+    if (/\s/.test(idRaw)) { setEditError('ID 不能包含空格'); $('EDIT_PROF_ID').focus(); return; }
+    if (!loc) { setEditError('地址不能为空'); $('EDIT_PROF_LOC').focus(); return; }
+    if (!join) { setEditError('加入时间不能为空'); $('EDIT_PROF_JOIN').focus(); return; }
+    if (!followers) { setEditError('关注者数量不能为空'); $('EDIT_PROF_FOLLOWERS').focus(); return; }
+
+    var u = Z_CONFIG.user;
+    var prev = { avatar: u.avatar, bg: u.bg };
+    USER_FIELDS.forEach(function (k) { prev[k] = u[k]; });
+
+    u.name = name;
+    u.handle = '@' + idRaw;
+    u.bio = bio;
+    u.loc = loc;
+    u.join = join;
+    u.followers = followers;
+    if (EDIT_AVATAR_DRAFT) u.avatar = EDIT_AVATAR_DRAFT;
+
+    if (!saveUserProfile()) {
+      USER_FIELDS.forEach(function (k) { u[k] = prev[k]; });
+      u.avatar = prev.avatar;
+      u.bg = prev.bg;
+      setEditError('保存失败：本地存储空间不足，请换一张更小的头像');
+      return;
+    }
+    syncUserChrome();
+    renderProfile('user');
+    closeEditProfile();
+  }
+
+  /* ============================================================
+     编辑人物资料（薛山烬：大号 厄弋 / 小号 你说我的爱像溃疡；修：大号 修 / 小号 V）
+     仅允许修改：个性签名 / 正在关注 / 关注者数；改动缓存在 localStorage
+     ============================================================ */
+  var PERSONA_KEY = 'xweb-persona-profiles-v2';
+  var PERSONA_ACC = ['ren', 'alt', 'xiu', 'v'];
+  var PERSONA_EDIT = null;   /* { world, acc } 当前正在编辑的人物 */
+
+  function isPersonaAcc(acc) { return PERSONA_ACC.indexOf(acc) >= 0; }
+
+  function readPersonaStore() {
+    try {
+      var raw = localStorage.getItem(PERSONA_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function writePersonaStore(store) {
+    try { localStorage.setItem(PERSONA_KEY, JSON.stringify(store)); return true; } catch (e) { return false; }
+  }
+
+  /* 启动时恢复上次保存的四个人物资料 */
+  function loadPersonaProfiles() {
+    var store = readPersonaStore();
+    Object.keys(store).forEach(function (wkey) {
+      var w = WORLDS[wkey];
+      if (!w) return;
+      var bucket = store[wkey];
+      if (!bucket || typeof bucket !== 'object') return;
+      PERSONA_ACC.forEach(function (acc) {
+        var cfg = w.cfg[acc], saved = bucket[acc];
+        if (!cfg || !saved || typeof saved !== 'object') return;
+        ['bio', 'following', 'followers'].forEach(function (k) {
+          if (typeof saved[k] === 'string') cfg[k] = saved[k];
+        });
+      });
+    });
+  }
+
+  function setPersonaError(msg) {
+    var el = $('PERSONA_ERROR');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('is-show', !!msg);
+  }
+
+  function updatePersonaCounter() {
+    var bio = $('PERSONA_BIO');
+    var cnt = $('PERSONA_BIO_COUNT');
+    if (bio && cnt) cnt.textContent = bio.value.length + ' / ' + (bio.getAttribute('maxlength') || 80);
+  }
+
+  function openPersonaEdit(accKey) {
+    var modal = $('MODAL_EDIT_PERSONA');
+    if (!modal || !isPersonaAcc(accKey)) return;
+    var W = CURRENT();
+    var d = W.cfg[accKey];
+    if (!d) return;
+    PERSONA_EDIT = { world: W.key, acc: accKey };
+    $('PERSONA_AVATAR').style.backgroundImage = d.avatar ? "url('" + d.avatar + "')" : 'none';
+    $('PERSONA_NAME').textContent = d.name || '';
+    $('PERSONA_HANDLE').textContent = d.handle || '';
+    $('PERSONA_BIO').value = d.bio || '';
+    $('PERSONA_FOLLOWING').value = d.following || '';
+    $('PERSONA_FOLLOWERS').value = d.followers || '';
+    setPersonaError('');
+    updatePersonaCounter();
+    modal.classList.add('is-open');
+    setTimeout(function () { $('PERSONA_BIO').focus(); }, 80);
+  }
+
+  function closePersonaEdit() {
+    var modal = $('MODAL_EDIT_PERSONA');
+    if (modal) modal.classList.remove('is-open');
+    PERSONA_EDIT = null;
+    setPersonaError('');
+  }
+
+  function submitPersonaEdit() {
+    if (!PERSONA_EDIT) return;
+    var W = WORLDS[PERSONA_EDIT.world];
+    if (!W) return;
+    var accKey = PERSONA_EDIT.acc;
+    var d = W.cfg[accKey];
+    if (!d) return;
+
+    var bio = $('PERSONA_BIO').value.trim();
+    var following = $('PERSONA_FOLLOWING').value.trim();
+    var followers = $('PERSONA_FOLLOWERS').value.trim();
+
+    if (!following) { setPersonaError('正在关注不能为空'); $('PERSONA_FOLLOWING').focus(); return; }
+    if (!followers) { setPersonaError('关注者数不能为空'); $('PERSONA_FOLLOWERS').focus(); return; }
+
+    var prev = { bio: d.bio, following: d.following, followers: d.followers };
+    d.bio = bio;
+    d.following = following;
+    d.followers = followers;
+
+    var store = readPersonaStore();
+    if (!store[W.key] || typeof store[W.key] !== 'object') store[W.key] = {};
+    store[W.key][accKey] = { bio: bio, following: following, followers: followers };
+
+    if (!writePersonaStore(store)) {
+      d.bio = prev.bio;
+      d.following = prev.following;
+      d.followers = prev.followers;
+      setPersonaError('保存失败：本地存储空间不足，请重试');
+      return;
+    }
+    renderProfile(accKey);
+    closePersonaEdit();
+    showToast('资料已更新');
+  }
+
+  /* ============================================================
+     发帖
+     ============================================================ */
+  function openCompose() {
+    var panel = $('COMPOSE_PANEL');
+    if (!panel) return;
+    panel.style.display = 'flex';
+    setTimeout(function () { var t = $('INPUT_TITLE'); if (t) t.focus(); }, 60);
+  }
+
+  function closeCompose() {
+    var panel = $('COMPOSE_PANEL');
+    if (panel) panel.style.display = 'none';
+  }
+
+  function clearComposeImg() {
+    COMPOSE.imgDesc = '';
+    COMPOSE.imgUrl = '';
+    $('DISPLAY_IMG_INFO').style.display = 'none';
+    $('MODAL_IMG_DESC').value = '';
+    $('MODAL_IMG_URL').value = '';
+    $('MODAL_IMG').style.display = 'none';
+  }
+
+  function confirmComposeImg() {
+    COMPOSE.imgDesc = $('MODAL_IMG_DESC').value;
+    COMPOSE.imgUrl = $('MODAL_IMG_URL').value;
+    var info = $('DISPLAY_IMG_INFO');
+    info.style.display = 'block';
+    info.innerText = '[配图] URL: ' + (COMPOSE.imgUrl ? '有' : '无') + ' | 描述: ' + (COMPOSE.imgDesc || '无');
+    $('MODAL_IMG').style.display = 'none';
+  }
+
+  function resetComposeFields() {
+    $('INPUT_TITLE').value = '';
+    $('INPUT_CONTENT').value = '';
+    COMPOSE.imgDesc = '';
+    COMPOSE.imgUrl = '';
+    $('MODAL_IMG_DESC').value = '';
+    $('MODAL_IMG_URL').value = '';
+    $('DISPLAY_IMG_INFO').style.display = 'none';
+  }
+
+  function submitPost() {
+    var title = $('INPUT_TITLE').value;
+    var content = $('INPUT_CONTENT').value;
+
+    /* 粘贴的是 <tw> / <hpg> 导入文本 → 自动识别并导入到对应视角 */
+    if (/<(tw|hpg)>/i.test(content)) {
+      var blocks = extractImportBlocks(content);
+      if (!blocks.length) {
+        showToast('导入文本不完整，请检查是否复制全了', 2800);
+        return;
+      }
+      var res = importBlocks(blocks);
+      if (!res.ok) {
+        showToast(res.reason === 'quota' ? '导入失败：本地存储空间不足' : '没有识别到可导入的内容', 2800);
+        return;
+      }
+      closeCompose();
+      resetComposeFields();
+      showToast(res.message, 3800);
+      return;
+    }
+
+    var cmd;
+    if (COMPOSE.imgUrl) {
+      if (!COMPOSE.imgDesc) { showToast('图片不写描述看不懂捏'); return; }
+      cmd = '$发帖：标题为“' + title + '”，内容为“' + content + '”，配图url为“' + COMPOSE.imgUrl + '”（图片内容为“' + COMPOSE.imgDesc + '”）';
+    } else if (COMPOSE.imgDesc) {
+      cmd = '$发帖：标题为“' + title + '”，内容为“' + content + '”，配图无url（文字描述为“' + COMPOSE.imgDesc + '”）';
+    } else {
+      cmd = '$发帖：标题为“' + title + '”，内容为“' + content + '”，不配图';
+    }
+    injectText(cmd);
+    closeCompose();
+    resetComposeFields();
+  }
+
+  /* ============================================================
+     私信详情
+     ============================================================ */
+  function openDm(id) {
+    var dm = null;
+    var list = CURRENT().dms;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) { dm = list[i]; break; }
+    }
+    if (!dm) return;
+    $('DM_DTL_AVATAR').style.backgroundImage = "url('" + dm.avatar + "')";
+    $('DM_DTL_NAME').innerHTML = esc(dm.name) + '<span id="DM_DTL_HANDLE">' + esc(dm.handle) + '</span>';
+    var msgs = (dm.messages && dm.messages.length)
+      ? dm.messages
+      : [{ handle: dm.handle, date: dm.date, text: dm.text }];
+    var body = $('DM_DTL_BODY');
+    body.innerHTML = msgs.map(function (m) {
+      return '<div class="dm_msg_row">' +
+        '<div class="dm_message_bubble">' + esc(m.text) + '</div>' +
+        '</div>';
+    }).join('');
+    body.scrollTop = 0;
+    STATE.dmTarget = dm.name;
+    $('DM_DETAIL_PANEL').style.display = 'flex';
+  }
+
+  function closeDmDetail() {
+    var panel = $('DM_DETAIL_PANEL');
+    if (panel) panel.style.display = 'none';
+  }
+
+  function sendDm() {
+    var inp = $('INPUT_DM_MSG');
+    var text = inp.value.trim();
+    if (!text || !STATE.dmTarget) return;
+    injectText('$回复' + STATE.dmTarget + '的私信：' + text);
+    inp.value = '';
+    closeDmDetail();
+  }
+
+  /* ============================================================
+     事件
+     ============================================================ */
+  function onRootClick(e) {
+    /* 点头像 → 进入该账号的主页 */
+    var av = e.target.closest('.censy-click-avatar');
+    if (av) {
+      var pAcc = accByAvatar(av.getAttribute('data-avatar') || '');
+      if (pAcc) openProfile(pAcc);
+      return;
+    }
+
+    /* 点赞 */
+    var likeBtn = e.target.closest('.ACT_LIKE');
+    if (likeBtn) {
+      if (!likeBtn.classList.contains('liked')) {
+        likeBtn.classList.add('liked');
+        var num = likeBtn.querySelector('.like-num');
+        if (num) num.textContent = (parseInt(num.textContent, 10) || 0) + 1;
+        var heart = likeBtn.querySelector('svg');
+        if (heart) heart.innerHTML = '<path d="' + PATH.heartFilled + '"></path>';
+      }
+      return;
+    }
+
+    /* 转发 */
+    var rtBtn = e.target.closest('.ACT_RT');
+    if (rtBtn) { showToast('已转发'); return; }
+
+    /* 展开 / 收起回复框 */
+    var replyBtn = e.target.closest('.ACT_REPLY');
+    if (replyBtn) {
+      var wrap = replyBtn.closest('.Cmtt_post, .post');
+      if (wrap) toggleReply(wrap);
+      return;
+    }
+
+    /* 发送回复（时间线帖子） */
+    var sendBtn = e.target.closest('.ACT_SEND_REPLY');
+    if (sendBtn) {
+      var wrap2 = sendBtn.closest('.Cmtt_post, .post');
+      if (wrap2) submitReply(wrap2);
+      return;
+    }
+
+    /* 打开私信详情 */
+    var dmItem = e.target.closest('.ACT_OPEN_DM');
+    if (dmItem) {
+      openDm(parseInt(dmItem.getAttribute('data-id'), 10));
+      return;
+    }
+
+    /* X 按钮「视角切换」下拉 */
+    var wItem = e.target.closest('.Xweb_WM_Item');
+    if (wItem) {
+      var wacc = wItem.getAttribute('data-wacc');
+      closeWorldMenus();
+      switchPerspective(wacc);
+      return;
+    }
+
+    /* 主页账号切换 */
+    var accItem = e.target.closest('.Z_Menu_Item');
+    if (accItem) {
+      renderProfile(accItem.getAttribute('data-acc'));
+      $('SCROLL_AREA_V6').scrollTop = 0;
+      closeMenu();
+      return;
+    }
+  }
+
+  /* 个人主页内的点击（编辑资料、回复、发回复） */
+  function onProfileClick(e) {
+    /* 「编辑个人资料」：user 可编辑全部资料；厄弋 / 你说我的爱像溃疡 / 修 / V 仅可编辑签名与关注数 */
+    var editBtn = e.target.closest('#PROF_BTN_V6');
+    if (editBtn) {
+      if (STATE.profile === 'user') openEditProfile();
+      else if (isPersonaAcc(STATE.profile)) openPersonaEdit(STATE.profile);
+      return;
+    }
+
+    /* 点击个人主页背景图：仅查看 user 自己时可更换 */
+    var bgEl = e.target.closest('#PROF_BG_V6');
+    if (bgEl) {
+      if (STATE.profile === 'user') {
+        var bgFile = $('PROF_BG_FILE');
+        if (bgFile) { bgFile.value = ''; bgFile.click(); }
+      }
+      return;
+    }
+
+    var replyBtn = e.target.closest('.ACT_REPLY_BTN');
+    if (replyBtn) {
+      var id = replyBtn.getAttribute('data-id');
+      var area = $('CMT_AREA_' + id);
+      if (area) area.classList.toggle('x-open');
+      return;
+    }
+
+    var sendBtn = e.target.closest('.ACT_SEND_REPLY');
+    if (sendBtn) {
+      var pid = sendBtn.getAttribute('data-id');
+      var name = sendBtn.getAttribute('data-name');
+      var idx = sendBtn.getAttribute('data-idx');
+      var inp = $('REPLY_INP_' + pid);
+      var list = $('CMT_LIST_' + pid);
+      var area2 = $('CMT_AREA_' + pid);
+      if (!inp || !list) return;
+      var text = inp.value.trim();
+      if (!text) return;
+      var me = Z_CONFIG.user;
+      list.insertAdjacentHTML('beforeend', commentHtml({ avatar: me.avatar, name: me.name, text: text }));
+      injectText('$回复' + name + '的第' + idx + '条帖子：' + text);
+      inp.value = '';
+      if (area2) area2.classList.remove('x-open');
+    }
+  }
+
+  function onLayoutChange() {
+    var next = MQ_DESKTOP.matches ? 'desktop' : 'mobile';
+    if (next === STATE.layout) return;
+    STATE.layout = next;
+    renderPosts();
+    closeCompose();
+    closeDmDetail();
+    closeWorldMenus();
+  }
+
+  function bindEvents() {
+    APP.addEventListener('click', onRootClick);
+    $('view-profile').addEventListener('click', onProfileClick);
+
+    /* 点击页面其他位置收起账号菜单 / 视角下拉 */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var inMenu = !!(t && t.closest && t.closest('.Sx_Menu_Wrap'));
+      var inWorld = !!(t && t.closest && t.closest('.Xweb_WM_Wrap'));
+      if (!inMenu) closeMenu();
+      if (!inWorld) closeWorldMenus();
+    });
+
+    /* 返回时间线 */
+    $('BTN_BACK_TO_TIMELINE').addEventListener('click', closeProfile);
+
+    /* 编辑个人资料弹窗 */
+    $('BTN_EDIT_PROF_CLOSE').addEventListener('click', closeEditProfile);
+    $('BTN_EDIT_PROF_SAVE').addEventListener('click', submitEditProfile);
+    $('MODAL_EDIT_PROFILE').addEventListener('click', function (e) {
+      if (e.target === this) closeEditProfile();
+    });
+    $('MODAL_EDIT_PROFILE').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+        e.preventDefault();
+        submitEditProfile();
+      }
+    });
+    $('EDIT_PROF_NAME').addEventListener('input', function () { setEditError(''); updateEditPreview(); });
+    $('EDIT_PROF_ID').addEventListener('input', function () { setEditError(''); updateEditPreview(); });
+    $('EDIT_PROF_BIO').addEventListener('input', function () { setEditError(''); updateEditCounter(); });
+    ['EDIT_PROF_LOC', 'EDIT_PROF_JOIN', 'EDIT_PROF_FOLLOWERS'].forEach(function (id) {
+      $(id).addEventListener('input', function () { setEditError(''); });
+    });
+    /* 更换头像（弹窗里的头像圆 / 「更换头像」按钮） */
+    $('BTN_EDIT_AVATAR').addEventListener('click', function () {
+      var f = $('EDIT_AVATAR_FILE');
+      if (f) { f.value = ''; f.click(); }
+    });
+    $('BTN_EDIT_AVATAR_TEXT').addEventListener('click', function () {
+      var f = $('EDIT_AVATAR_FILE');
+      if (f) { f.value = ''; f.click(); }
+    });
+    $('EDIT_AVATAR_FILE').addEventListener('change', function () {
+      handleAvatarFile(this.files && this.files[0]);
+    });
+    /* 更换主页背景图 */
+    $('PROF_BG_FILE').addEventListener('change', function () {
+      handleBgFile(this.files && this.files[0]);
+    });
+    /* 人物资料弹窗（厄弋 / 你说我的爱像溃疡 / 修 / V） */
+    $('BTN_PERSONA_CLOSE').addEventListener('click', closePersonaEdit);
+    $('BTN_PERSONA_SAVE').addEventListener('click', submitPersonaEdit);
+    $('MODAL_EDIT_PERSONA').addEventListener('click', function (e) {
+      if (e.target === this) closePersonaEdit();
+    });
+    $('MODAL_EDIT_PERSONA').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+        e.preventDefault();
+        submitPersonaEdit();
+      }
+    });
+    $('PERSONA_BIO').addEventListener('input', function () { setPersonaError(''); updatePersonaCounter(); });
+    ['PERSONA_FOLLOWING', 'PERSONA_FOLLOWERS'].forEach(function (id) {
+      $(id).addEventListener('input', function () { setPersonaError(''); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if ($('MODAL_EDIT_PROFILE').classList.contains('is-open')) closeEditProfile();
+      if ($('MODAL_EDIT_PERSONA').classList.contains('is-open')) closePersonaEdit();
+      closeWorldMenus();
+    });
+
+    /* 账号切换菜单开关 */
+    $('BTN_ACCOUNT_MENU_V6').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var box = $('ACCOUNT_MENU_V6');
+      box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
+    });
+
+    /* 白天 / 黑夜模式 */
+    $('Z_SWITCH_BTN').addEventListener('click', toggleTheme);
+    $('BTN_THEME_DESKTOP').addEventListener('click', toggleTheme);
+
+    /* 桌面端左侧导航 + 右侧栏「查看全部」 */
+    Array.prototype.forEach.call(document.querySelectorAll('.x-nav-item[data-target]'), function (el) {
+      el.addEventListener('click', function () { switchPanel(el.getAttribute('data-target')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.x-card-more[data-target]'), function (el) {
+      el.addEventListener('click', function () { switchPanel(el.getAttribute('data-target')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.x-nav-item[data-nav="profile"]'), function (el) {
+      el.addEventListener('click', function () { openProfile('user'); });
+    });
+    $('SIDEBAR_PROFILE').addEventListener('click', function () { openProfile('user'); });
+
+    /* X 按钮：打开「视角切换」下拉（桌面侧栏 + 手机顶栏） */
+    $('X_LOGO').addEventListener('click', function (e) {
+      e.stopPropagation();
+      toggleWorldMenu($('WORLD_MENU_D'));
+    });
+    var xLogoMobile = $('X_LOGO_MOBILE');
+    if (xLogoMobile) {
+      xLogoMobile.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleWorldMenu($('WORLD_MENU_M'));
+      });
+    }
+
+    /* 移动端底部导航 */
+    Array.prototype.forEach.call(document.querySelectorAll('.Z_CONFIG_nav .nav-btn'), function (btn) {
+      btn.addEventListener('click', function () { switchPanel(btn.getAttribute('data-target')); });
+    });
+
+    /* 电脑端 首页标签：推荐 / 关注 */
+    Array.prototype.forEach.call(document.querySelectorAll('.x-tab'), function (tab) {
+      tab.addEventListener('click', function () {
+        STATE.feed = tab.getAttribute('data-feed');
+        Array.prototype.forEach.call(document.querySelectorAll('.x-tab'), function (t) {
+          t.classList.toggle('active', t === tab);
+        });
+        renderPosts();
+        var sub = $('X_MAIN_SUB');
+        if (sub && STATE.panel === 'tab-home') sub.textContent = feedSubText();
+      });
+    });
+
+    /* 发帖（移动端悬浮按钮 + 桌面端侧栏「发布」） */
+    $('BTN_OPEN_COMPOSE').addEventListener('click', openCompose);
+    $('BTN_OPEN_COMPOSE_DESKTOP').addEventListener('click', openCompose);
+    $('BTN_CANCEL_COMPOSE').addEventListener('click', closeCompose);
+    $('BTN_SEND_POST').addEventListener('click', submitPost);
+    $('BTN_ADD_IMG').addEventListener('click', function () { $('MODAL_IMG').style.display = 'flex'; });
+    $('BTN_IMG_CANCEL').addEventListener('click', function () { $('MODAL_IMG').style.display = 'none'; });
+    $('BTN_IMG_NONE').addEventListener('click', clearComposeImg);
+    $('BTN_IMG_OK').addEventListener('click', confirmComposeImg);
+
+    /* 私信详情 */
+    $('BTN_CLOSE_DM').addEventListener('click', closeDmDetail);
+    $('BTN_SEND_DM').addEventListener('click', sendDm);
+    $('INPUT_DM_MSG').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendDm(); });
+
+    /* 电脑端右栏搜索：实时筛选趋势，回车跳到「探索」 */
+    var search = $('X_SEARCH_INPUT');
+    if (search) {
+      search.addEventListener('input', function () {
+        STATE.search = search.value;
+        renderTrends();
+      });
+      search.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          STATE.search = search.value.trim();
+          renderTrends();
+          switchPanel('tab-search');
+        }
+      });
+    }
+
+    /* 发帖时标题回车跳到正文 */
+    $('INPUT_TITLE').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') $('INPUT_CONTENT').focus();
+    });
+
+    /* 窗口尺寸变化 → 自动在手机模板 / 电脑模板间切换 */
+    if (MQ_DESKTOP.addEventListener) MQ_DESKTOP.addEventListener('change', onLayoutChange);
+    else if (MQ_DESKTOP.addListener) MQ_DESKTOP.addListener(onLayoutChange);
+  }
+
+  function init() {
+    initTheme();
+    /* 旧版本地缓存（user 资料 / 人物资料）不再沿用，读取前清掉，保证从干净状态开始 */
+    try {
+      localStorage.removeItem('xweb-user-profile-v1');
+      localStorage.removeItem('xweb-persona-profiles-v1');
+    } catch (e) {}
+    loadContentStore();
+    loadUserProfile();
+    loadPersonaProfiles();
+    STATE.layout = MQ_DESKTOP.matches ? 'desktop' : 'mobile';
+    applyWorld('old', 'xue');
+    renderProfile('ren');
+    bindEvents();
+    switchPanel('tab-home');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+
+</body>
+</html>
