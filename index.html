@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="xweb-build" content="2026-12-28.2340">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>X</title>
 <script>
@@ -2758,9 +2759,12 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     var content = $('INPUT_CONTENT').value;
 
     /* 粘贴的是 <tw> / <hpg> 导入文本 → 自动识别并导入到对应视角 */
-    /* 从聊天窗口/网页复制时，尖括号可能被转义成 &lt;tw&gt;，这里兼容还原 */
+    /* 从聊天窗口/网页复制时，尖括号可能被转义成 &lt;tw&gt; 或全角 ＜tw＞，这里兼容还原 */
     if (!/<(tw|hpg)>/i.test(content) && /&lt;\s*(tw|hpg)\s*&gt;/i.test(content)) {
       content = content.replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    }
+    if (!/<(tw|hpg)>/i.test(content) && /＜\s*(tw|hpg)\s*＞/i.test(content)) {
+      content = content.replace(/＜/g, '<').replace(/＞/g, '>');
     }
     if (/<(tw|hpg)>/i.test(content)) {
       var blocks = extractImportBlocks(content);
@@ -2776,6 +2780,28 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
       closeCompose();
       resetComposeFields();
       showToast(res.message, /注意：/.test(res.message) ? 5600 : 4200);
+      return;
+    }
+
+    /* 外层的 <tw> / <hpg> 在复制时被吞掉，但内部标签还在：按内部标签猜测类型后照样导入 */
+    var loose = [];
+    if (/<(?:hpgtxt|hpgimg|hpgmsc|hpglink|reninfo|altinfo|usrinfo)>/i.test(content)) loose.push({ type: 'hpg', body: content });
+    if (/<(?:post|trend|notify|dm)>/i.test(content)) loose.push({ type: 'tw', body: content });
+    if (loose.length) {
+      var lres = importBlocks(loose);
+      if (!lres.ok) {
+        showToast('没有识别到可导入的内容', 3200);
+        return;
+      }
+      closeCompose();
+      resetComposeFields();
+      showToast(lres.message, /注意：/.test(lres.message) ? 5600 : 4200);
+      return;
+    }
+
+    /* 完全不像导入文本：页面里没有旧版聊天输入框时给出明确提示，避免「点了发帖什么都没发生」 */
+    if (String(content || '').trim() && !$('mufy_chat_input_box')) {
+      showToast('未识别到导入内容：请粘贴带 <tw>…</tw> 或 <hpg>…</hpg> 的完整文本', 4600);
       return;
     }
 
@@ -3131,6 +3157,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
   function init() {
     initTheme();
+    /* 旧版本地缓存（user 资料 / 人物资料）不再沿用，读取前清掉，保证从干净状态开始 */
     try {
       localStorage.removeItem('xweb-user-profile-v1');
       localStorage.removeItem('xweb-persona-profiles-v1');
