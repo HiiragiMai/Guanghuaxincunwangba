@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="xweb-build" content="2026-12-29.0235">
+<meta name="xweb-build" content="2026-12-29.1915">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>X</title>
 <script>
@@ -1393,7 +1393,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
   var USER_ALIASES = ['柊マイ', 'Hiiragi_Mai', 'hiiragi_mai', 'user'];
 
   function emptyContent() {
-    return { groups: [], trends: [], notifies: [], dms: [], timelines: {}, info: {} };
+    return { groups: [], trends: [], notifies: [], dms: [], timelines: {}, info: {}, seq: 0, timelineSeq: {} };
   }
 
   var CONTENT = { old: emptyContent(), 'new': emptyContent() };
@@ -1415,6 +1415,24 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
       if (Array.isArray(src.dms)) d.dms = src.dms;
       if (src.timelines && typeof src.timelines === 'object') d.timelines = src.timelines;
       if (src.info && typeof src.info === 'object') d.info = src.info;
+      if (src.timelineSeq && typeof src.timelineSeq === 'object') {
+        Object.keys(src.timelineSeq).forEach(function (acc) {
+          var n = Number(src.timelineSeq[acc]);
+          if (isFinite(n)) d.timelineSeq[acc] = n;
+        });
+      }
+      /* 旧数据没有 seq：数组靠后的分组 / 更晚导入的主页视为更新，统一折算成序号 */
+      var maxSeq = (typeof src.seq === 'number' && isFinite(src.seq)) ? src.seq : 0;
+      d.groups.forEach(function (g, gi) {
+        if (g && typeof g === 'object' && typeof g.seq !== 'number') g.seq = gi + 1;
+      });
+      d.groups.forEach(function (g) {
+        if (g && typeof g.seq === 'number' && g.seq > maxSeq) maxSeq = g.seq;
+      });
+      Object.keys(d.timelineSeq).forEach(function (acc) {
+        if (d.timelineSeq[acc] > maxSeq) maxSeq = d.timelineSeq[acc];
+      });
+      d.seq = maxSeq;
     });
     return base;
   }
@@ -1698,7 +1716,11 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
       });
       sum.posts++;
     });
-    if (newPosts.length) d.groups.push({ label: '', posts: newPosts });
+    if (newPosts.length) {
+      /* 最新导入的推文排在最前：首页与角色主页都从最新一组开始展示 */
+      d.seq = (d.seq || 0) + 1;
+      d.groups.unshift({ label: '', posts: newPosts, seq: d.seq });
+    }
 
     parsed.trends.forEach(function (t) {
       var exists = null;
@@ -1737,9 +1759,13 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     var parsed = parseHpgBlock(body, world);
     var sum = { world: world, type: 'hpg', counts: {}, infos: {}, found: parsed.found };
     if (!parsed.found) return sum;
+    if (!d.timelineSeq || typeof d.timelineSeq !== 'object') d.timelineSeq = {};
     Object.keys(parsed.posts).forEach(function (acc) {
       d.timelines[acc] = parsed.posts[acc];
       sum.counts[acc] = parsed.posts[acc].length;
+      /* 刚导入的主页时间线视为最新，在主页里排在旧内容上方 */
+      d.seq = (d.seq || 0) + 1;
+      d.timelineSeq[acc] = d.seq;
     });
     Object.keys(parsed.infos).forEach(function (acc) {
       var pf = parsed.infos[acc], merged = d.info[acc] || {};
@@ -2298,12 +2324,16 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
   /* 角色主页时间线 = 刷推特里该账号发的推文（自动同步） + 个人主页导入的推文（按内容去重） */
   function profileTimeline(accKey) {
     var W = CURRENT();
+    var d = CONTENT[W.key] || {};
     var base = accKey === 'user' ? (W.userTimeline || []) : ((W.cfg[accKey] && W.cfg[accKey].timeline) || []);
-    var synced = [];
-    (W.groups || []).forEach(function (g) {
+    var blocks = [];
+    /* 刷推特同步来的帖子：按导入批次分组，新批次在上 */
+    var syncedAll = [];
+    (W.groups || []).forEach(function (g, gi) {
+      var batch = [];
       (g.posts || []).forEach(function (p) {
         if (profileAccForPost(W.key, p) !== accKey) return;
-        synced.push({
+        batch.push({
           id: 'tw-' + p.id,
           text: p.text || '',
           time: '',
@@ -2316,12 +2346,26 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
           comments: p.comments || []
         });
       });
+      if (!batch.length) return;
+      var gseq = typeof g.seq === 'number' ? g.seq : (W.groups.length - gi);
+      blocks.push({ seq: gseq, order: blocks.length, posts: batch });
+      syncedAll = syncedAll.concat(batch);
     });
-    if (!synced.length) return base;
+    /* 个人主页导入的时间线：整段作为一个批次，按导入序号与上面的批次一起从新到旧排列 */
     var seen = {};
-    synced.forEach(function (p) { seen[(p.text || '') + '\u0001' + (p.imgDesc || '')] = 1; });
+    syncedAll.forEach(function (p) { seen[(p.text || '') + '\u0001' + (p.imgDesc || '')] = 1; });
     var rest = base.filter(function (p) { return !seen[(p.text || '') + '\u0001' + (p.imgDesc || '')]; });
-    return synced.concat(rest);
+    if (rest.length) {
+      var tseq = (d.timelineSeq && typeof d.timelineSeq[accKey] === 'number') ? d.timelineSeq[accKey] : 0;
+      blocks.push({ seq: tseq, order: blocks.length, posts: rest });
+    }
+    blocks.sort(function (a, b) {
+      if (b.seq !== a.seq) return b.seq - a.seq;
+      return a.order - b.order;
+    });
+    var out = [];
+    blocks.forEach(function (b) { out = out.concat(b.posts); });
+    return out;
   }
 
   function profilePostHtml(data, p, postNum) {
@@ -3232,3 +3276,4 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
 </body>
 </html>
+
