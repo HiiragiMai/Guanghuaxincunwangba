@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="xweb-build" content="2026-12-29.1915">
+<meta name="xweb-build" content="2027-01-01.1455">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>X</title>
 <script>
@@ -1433,6 +1433,13 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
         if (d.timelineSeq[acc] > maxSeq) maxSeq = d.timelineSeq[acc];
       });
       d.seq = maxSeq;
+      /* 已经导入过的旧内容：缺少点赞 / 转发 / 浏览数字的按内容补齐，刷新后即生效 */
+      d.groups.forEach(function (g) {
+        if (g && Array.isArray(g.posts)) g.posts.forEach(function (p) { fillPostStats(p); });
+      });
+      Object.keys(d.timelines || {}).forEach(function (acc) {
+        if (Array.isArray(d.timelines[acc])) d.timelines[acc].forEach(function (p) { fillPostStats(p, acc); });
+      });
     });
     return base;
   }
@@ -1448,6 +1455,58 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     if (src == null) return null;
     var m = new RegExp('<' + tag + '>([\\s\\S]*?)<\\/' + tag + '>').exec(String(src));
     return m ? m[1] : null;
+  }
+
+  /* 互动数字：导入文本没有写明点赞 / 转发 / 浏览数时，
+     按「内容 + 评论数」生成稳定的数字（同一内容每次刷新都一样），不再一律显示 0 */
+  function statHash(str) {
+    var h = 2166136261;
+    str = String(str || '');
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function compactNum(n) {
+    n = Math.max(0, Math.round(Number(n) || 0));
+    if (n >= 100000000) { var y = n / 100000000; return (y >= 10 ? Math.round(y) : Math.round(y * 10) / 10) + '亿'; }
+    if (n >= 10000) { var w = n / 10000; return (w >= 10 ? Math.round(w) : Math.round(w * 10) / 10) + '万'; }
+    if (n >= 1000) { var k = n / 1000; return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10) + 'K'; }
+    return String(n);
+  }
+  function deriveStats(seed, commentsCount) {
+    var h = statHash(seed), c = Math.max(0, Number(commentsCount) || 0);
+    var r1 = (h % 10007) / 10007;
+    var r2 = ((h >>> 7) % 10007) / 10007;
+    var r3 = ((h >>> 15) % 10007) / 10007;
+    /* 浏览 0.5 万～4.4 万；点赞约浏览的 3%～8%；转发约点赞的 7%～21%；评论越多热度越高 */
+    var views = Math.round(5200 + r1 * 36000 + c * 2800);
+    var likes = Math.round(views * (0.032 + r2 * 0.045)) + c * 5;
+    var rt = Math.round(likes * (0.07 + r3 * 0.14)) + 1;
+    return { likes: compactNum(likes), retweets: compactNum(rt), views: compactNum(views) };
+  }
+  function statValue(b, tags) {
+    for (var i = 0; i < tags.length; i++) {
+      var v = strTrim(pickTag(b, tags[i]));
+      if (v) return v;
+    }
+    return '';
+  }
+  function isZeroStat(v) { v = strTrim(v); return !v || v === '0'; }
+  /* 给缺少互动数字的帖子补齐（兼容已经导入并存在本地的旧内容） */
+  function fillPostStats(p, nameHint) {
+    if (!p || typeof p !== 'object') return p;
+    var comments = p.comments || [];
+    if (isZeroStat(p.replies)) p.replies = String(comments.length);
+    var needLike = isZeroStat(p.likes);
+    var needRt = isZeroStat(p.rt) && isZeroStat(p.retweets);
+    var needView = isZeroStat(p.views);
+    if (!needLike && !needRt && !needView) return p;
+    var st = deriveStats((p.name || nameHint || '') + '\u0001' + (p.text || ''), comments.length);
+    if (needLike) p.likes = st.likes;
+    var rtVal = needRt ? st.retweets : (isZeroStat(p.rt) ? p.retweets : p.rt);
+    p.rt = rtVal;
+    p.retweets = rtVal;
+    if (needView) p.views = st.views;
+    return p;
   }
 
   function parseInfoTriples(raw) {
@@ -1599,9 +1658,21 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
           avatar = Z_CONFIG.user.avatar || avatar;
           idRaw = String(Z_CONFIG.user.handle || '').replace(/^@+/, '') || idRaw;
         }
+        /* 文本里若写了点赞 / 转发 / 评论 / 浏览数字（如 <likes>12</likes>）就直接用，没写则按内容生成 */
+        var stRaw = {
+          likes: statValue(b, ['likes', 'like', 'zan', 'hearts']),
+          retweets: statValue(b, ['retweets', 'retweet', 'rt', 'reposts', 'repost']),
+          replies: statValue(b, ['replies', 'reply', 'comments', 'comment']),
+          views: statValue(b, ['views', 'view', 'reads', 'read'])
+        };
+        var st = deriveStats(name + '\u0001' + text, comments.length);
         res.posts.push({
           avatar: avatar, name: name, handle: idRaw ? '@' + idRaw : '',
-          text: text, imgDesc: img, comments: comments
+          text: text, imgDesc: img, comments: comments,
+          likes: stRaw.likes || st.likes,
+          retweets: stRaw.retweets || st.retweets,
+          replies: stRaw.replies || String(comments.length),
+          views: stRaw.views || st.views
         });
       }
     }
@@ -1661,9 +1732,11 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
         var kind = m[1], raw = m[2], conRaw = m[4] || '';
         var f = String(raw || '').split('◇').map(strTrim);
         var comments = normalizeComments(parseCon(conRaw), hint);
+        var hst = deriveStats('hpg\u0001' + acc + '\u0001' + (f[2] || ''), comments.length);
         var p = {
           id: f[1] || '', text: f[2] || '', time: f[3] || '',
-          likes: '0', rt: '0', replies: String(comments.length),
+          likes: hst.likes, rt: hst.retweets, retweets: hst.retweets,
+          replies: String(comments.length), views: hst.views,
           type: 'text', comments: comments
         };
         if (kind === 'hpgimg') { p.type = 'image'; p.imgDesc = f[4] || ''; }
@@ -1711,7 +1784,8 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
         id: nextId++, avatar: p.avatar, name: p.name, handle: p.handle,
         acc: profileAccForPost(world, p),
         text: p.text, imgDesc: p.imgDesc,
-        likes: '0', retweets: '0', replies: String((p.comments || []).length), views: '0',
+        likes: p.likes || '0', retweets: p.retweets || '0',
+        replies: p.replies || String((p.comments || []).length), views: p.views || '0',
         comments: p.comments
       });
       sum.posts++;
@@ -2384,7 +2458,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
             '<div class="Mg_Action_Icon ACT_REPLY_BTN" data-id="' + esc(p.id) + '"><svg viewBox="0 0 24 24"><path d="' + PATH.reply + '"></path></svg><span>' + esc(p.replies) + '</span></div>' +
             '<div class="Mg_Action_Icon"><svg viewBox="0 0 24 24"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path></svg><span>' + esc(p.rt) + '</span></div>' +
             '<div class="Mg_Action_Icon"><svg viewBox="0 0 24 24"><path d="' + PATH.heart + '"></path></svg><span>' + esc(p.likes) + '</span></div>' +
-            '<div class="Mg_Action_Icon"><svg viewBox="0 0 24 24"><path d="' + PATH.views + '"></path></svg></div>' +
+            '<div class="Mg_Action_Icon"><svg viewBox="0 0 24 24"><path d="' + PATH.views + '"></path></svg><span>' + esc(p.views) + '</span></div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -3276,4 +3350,3 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
 </body>
 </html>
-
