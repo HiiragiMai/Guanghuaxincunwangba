@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="xweb-build" content="2027-01-01.1455">
+<meta name="xweb-build" content="2027-01-01.2310">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>X</title>
 <script>
@@ -696,6 +696,60 @@ html:not(.x-light) #censy-x-simulator-v2 .mask-name::before{
 #censy-x-simulator-v2 .Xweb_WM_Menu.is-new .Xweb_WM_Hint{ display:block; }
 #censy-x-simulator-v2 .Xweb_WM_Menu.is-new .Xweb_WM_Item:last-of-type{ border-bottom:1px solid var(--Z_border); }
 </style>
+<style id="xweb-tweet-detail-css">
+/* ============================================================
+   推文详情页（点击首页 / 角色主页的推文卡片进入）
+   ============================================================ */
+#view-tweet.censy-view{ width:100%; height:100%; position:relative; overflow:hidden; }
+#censy-x-simulator-v2 #CENSY_TWEET_DETAIL{ width:100%; height:100%; display:flex; flex-direction:column; background:var(--Z_bg_color); color:var(--Z_text_main); font-family:var(--font-ui); }
+.XTD_Header{ flex:0 0 48px; height:48px; display:flex; align-items:center; gap:6px; padding:0 8px; border-bottom:1px solid var(--Z_border); }
+.XTD_Back{ display:inline-flex; align-items:center; gap:2px; height:34px; padding:0 10px; border:none; border-radius:999px; background:transparent; color:var(--Z_text_main); font-size:14px; font-family:inherit; cursor:pointer; }
+.XTD_Back:hover{ background:var(--Z_hover_bg); }
+.XTD_Back svg{ width:18px; height:18px; fill:currentColor; }
+.XTD_HeaderTitle{ font-size:17px; font-weight:700; }
+.XTD_Scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; padding-bottom:48px; }
+.XTD_Main{ padding:14px 16px 8px; border-bottom:1px solid var(--Z_border); }
+.XTD_Head{ display:flex; align-items:center; gap:10px; }
+.XTD_Avatar{ width:44px; height:44px; border-radius:50%; background-color:var(--X_card); background-size:cover; background-position:center; flex:0 0 auto; }
+.XTD_Who{ min-width:0; }
+.XTD_Name{ font-weight:700; font-size:15px; line-height:1.3; word-break:break-word; }
+.XTD_Handle{ font-size:13px; color:var(--Z_text_muted); }
+.XTD_Text{ margin-top:10px; font-size:15px; line-height:1.65; white-space:pre-wrap; word-break:break-word; }
+.XTD_Media{ margin-top:10px; border:1px solid var(--Z_border); border-radius:12px; padding:12px; font-size:13px; line-height:1.6; color:var(--Z_text_muted); background:var(--X_card); }
+.XTD_Time{ margin-top:10px; font-size:13px; color:var(--Z_text_muted); }
+.XTD_MusicCard{ margin-top:10px; display:flex; align-items:center; gap:10px; border:1px solid var(--Z_border); border-radius:12px; padding:10px 12px; background:var(--X_card); }
+.XTD_MusicNote{ width:34px; height:34px; border-radius:50%; background:var(--Z_twitter_blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; flex:0 0 auto; }
+.XTD_MusicInfo{ min-width:0; }
+.XTD_MusicTitle{ font-size:14px; font-weight:700; }
+.XTD_MusicArtist{ font-size:12px; color:var(--Z_text_muted); }
+.XTD_MusicCard--inline{ margin-top:8px; padding:8px 10px; border-radius:10px; }
+.XTD_MusicCard--inline .XTD_MusicNote{ width:26px; height:26px; font-size:13px; }
+.XTD_MusicText{ font-size:13px; color:var(--Z_text_main); }
+.XTD_Stats{ display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:12px; font-size:13px; color:var(--Z_text_muted); }
+.XTD_Stat b{ color:var(--Z_text_main); margin-right:4px; font-weight:700; }
+.XTD_Actions{ display:flex; align-items:center; justify-content:space-around; margin-top:10px; padding:6px 0 0; border-top:1px solid var(--Z_border); }
+.XTD_Action{ display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border-radius:999px; cursor:pointer; color:var(--Z_text_muted); font-size:13px; }
+.XTD_Action svg{ width:18px; height:18px; fill:currentColor; }
+.XTD_Action:hover{ background:var(--Z_hover_bg); color:var(--Z_twitter_blue); }
+.XTD_Action.ACT_LIKE.liked{ color:var(--X_like, #f91880); }
+.XTD_ReplyRow{ display:flex; align-items:center; gap:8px; padding:10px 16px; border-bottom:1px solid var(--Z_border); }
+.XTD_ReplyRow input{ flex:1 1 auto; min-width:0; height:36px; padding:0 12px; border:1px solid var(--Z_border); border-radius:999px; background:transparent; color:var(--Z_text_main); font-size:14px; font-family:inherit; outline:none; }
+.XTD_ReplyRow input:focus{ border-color:var(--Z_twitter_blue); }
+.XTD_ReplyRow button{ flex:0 0 auto; height:34px; padding:0 16px; border:none; border-radius:999px; background:var(--Z_twitter_blue); color:#fff; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; }
+.XTD_CommentsTitle{ padding:12px 16px 4px; font-size:13px; font-weight:700; color:var(--Z_text_muted); }
+.XTD_Comment{ display:flex; gap:10px; padding:10px 16px; border-bottom:1px solid var(--Z_border); }
+.XTD_CommentAvatar{ width:34px; height:34px; border-radius:50%; background-color:var(--X_card); background-size:cover; background-position:center; flex:0 0 auto; }
+.XTD_CommentBody{ min-width:0; flex:1 1 auto; }
+.XTD_CommentMeta{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.XTD_CommentName{ font-weight:700; font-size:14px; }
+.XTD_CommentHandle{ font-size:12.5px; color:var(--Z_text_muted); }
+.XTD_CommentText{ margin-top:2px; font-size:14px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+.XTD_NoComments{ padding:24px 16px; text-align:center; color:var(--Z_text_muted); font-size:13px; }
+/* 可点击的推文卡片 */
+#censy-x-simulator-v2 #post-list-container article.post,
+#censy-x-simulator-v2 #post-list-container .Cmtt_post,
+#censy-x-simulator-v2 #POST_LIST_V6 .Mg_Post{ cursor:pointer; }
+</style>
 </head>
 
 <body>
@@ -956,6 +1010,27 @@ html:not(.x-light) #censy-x-simulator-v2 .mask-name::before{
 
       </div>
     </div><!-- /view-profile -->
+
+    <!-- ============ 推文详情视图（点击推文卡片进入） ============ -->
+    <div id="view-tweet" class="censy-view hidden">
+      <div id="CENSY_TWEET_DETAIL">
+        <div class="XTD_Header">
+          <button class="XTD_Back" id="BTN_BACK_TO_TWEET" type="button">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg>返回
+          </button>
+          <div class="XTD_HeaderTitle">推文</div>
+        </div>
+        <div class="XTD_Scroll" id="TWEET_DETAIL_SCROLL">
+          <div id="TWEET_DETAIL_MAIN"></div>
+          <div class="XTD_ReplyRow">
+            <input id="TWEET_DETAIL_INPUT" type="text" placeholder="发布你的回复..." autocomplete="off">
+            <button id="BTN_TWEET_DETAIL_SEND" type="button">回复</button>
+          </div>
+          <div id="TWEET_DETAIL_COMMENTS"></div>
+        </div>
+      </div>
+    </div>
+
 
   </div><!-- /x-center -->
 
@@ -1752,6 +1827,155 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     return res;
   }
 
+
+  /* ============================================================
+     推特详情页 <fm>：
+       <fmbody>◇头像◇昵称◇@账号◇正文◇（分享歌曲链接）…◇</fmbody>
+       <mediatxt>配图描述</mediatxt>
+       <numbox>◇转发◇引用◇喜欢◇查看◇</numbox>
+       <fmcon>◇头像◇昵称◇@账号◇评论内容◇</fmcon> × N
+     ============================================================ */
+  function parseFmBlock(body, world) {
+    var rawBody = pickTag(body, 'fmbody');
+    if (rawBody == null) return { found: 0, post: null };
+    var f = String(rawBody).split('◇').map(strTrim);
+    if (f.length && f[0] === '') f.shift();
+    if (f.length && f[f.length - 1] === '') f.pop();
+    var avatar = f[0] || '', name = f[1] || '', handleRaw = (f[2] || '').replace(/^@+/, ''), text = f[3] || '';
+    var extra = f.slice(4).filter(function (x) { return !!x; });
+    var mediaLine = extra.length ? extra[0] : '';
+    if (isUserPerson(name, avatar, '')) {
+      name = Z_CONFIG.user.name;
+      avatar = Z_CONFIG.user.avatar || avatar;
+      handleRaw = String(Z_CONFIG.user.handle || '').replace(/^@+/, '') || handleRaw;
+    }
+    /* 分享歌曲链接：（分享歌曲链接）DamiDami，歌手Sihan/三Z-STUDIO */
+    var musicSong = '', musicArtist = '';
+    var mm = /^[（(]分享歌曲链接[）)]\s*(.+?)\s*[，,]\s*歌手\s*(.+)$/.exec(mediaLine);
+    if (mm) { musicSong = strTrim(mm[1]); musicArtist = strTrim(mm[2]); }
+    var imgDesc = strTrim(pickTag(body, 'mediatxt'));
+
+    /* 评论：<fmcon>◇头像◇昵称◇@账号◇内容◇</fmcon> */
+    var comments = [];
+    var cre = /<fmcon>([\s\S]*?)<\/fmcon>/g, cm;
+    while ((cm = cre.exec(body))) {
+      var cf = String(cm[1]).split('◇').map(strTrim);
+      if (cf.length && cf[0] === '') cf.shift();
+      if (cf.length && cf[cf.length - 1] === '') cf.pop();
+      if (cf.length < 4) {
+        var only = strTrim(cm[1]);
+        if (only) comments.push({ name: '', avatar: '', handle: '', text: only });
+        continue;
+      }
+      var cAva = cf[0], cName = cf[1], cHandle = normHandle(cf[2]), cText = cf[3];
+      if (isUserPerson(cName, cAva, '')) {
+        cName = Z_CONFIG.user.name;
+        cAva = Z_CONFIG.user.avatar || cAva;
+        cHandle = normHandle(Z_CONFIG.user.handle) || cHandle;
+      }
+      if (cText) comments.push({ name: cName, avatar: cAva, handle: cHandle, text: cText });
+    }
+
+    /* 互动数字：转发 / 引用 / 喜欢 / 查看；评论数取实际评论条数 */
+    var nb = pickTag(body, 'numbox');
+    var nParts = ['', '', '', ''];
+    if (nb != null) {
+      var ps = String(nb).replace(/^◇+/, '').replace(/◇+$/, '').split('◇').map(strTrim);
+      for (var i = 0; i < 4; i++) nParts[i] = ps[i] || '';
+    }
+    var st = deriveStats(name + '\u0001' + text, comments.length);
+    var post = {
+      avatar: avatar, name: name, handle: normHandle(handleRaw),
+      text: text, imgDesc: imgDesc,
+      musicSong: musicSong, musicArtist: musicArtist, mediaLine: mediaLine,
+      comments: comments,
+      retweets: nParts[0] || st.retweets,
+      quotes: nParts[1] || '',
+      likes: nParts[2] || st.likes,
+      views: nParts[3] || st.views,
+      replies: String(comments.length),
+      acc: ''
+    };
+    post.acc = profileAccForPost(world, post);
+    return { found: (post.text || comments.length) ? 1 : 0, post: post };
+  }
+
+  function importFmBlock(body) {
+    var world = detectTwWorld(body);
+    var d = CONTENT[world];
+    var parsed = parseFmBlock(body, world);
+    var sum = { world: world, type: 'fm', posts: 0, updated: 0, found: 0 };
+    var p = parsed && parsed.post;
+    if (!parsed || !parsed.found || !p) return sum;
+
+    /* 1) 首页已有同作者同正文的推文 → 只把详情（评论 / 数字 / 配图 / 歌曲）补上 */
+    var existing = null;
+    d.groups.forEach(function (g) {
+      (g.posts || []).forEach(function (q) {
+        if (existing) return;
+        if (String(q.name || '') === String(p.name || '') && String(q.text || '') === String(p.text || '')) existing = q;
+      });
+    });
+    if (existing) {
+      ['avatar', 'handle', 'imgDesc', 'musicSong', 'musicArtist', 'mediaLine', 'quotes'].forEach(function (k) {
+        if (p[k]) existing[k] = p[k];
+      });
+      if (p.comments && p.comments.length) existing.comments = p.comments;
+      existing.likes = p.likes;
+      existing.retweets = p.retweets;
+      existing.views = p.views;
+      existing.replies = p.replies;
+      existing.fm = 1;
+      existing.acc = profileAccForPost(world, existing);
+      sum.updated = 1;
+      sum.found = 1;
+      return sum;
+    }
+
+    /* 2) 角色主页时间线里已有同正文的推文 → 更新那一条 */
+    var tlAccs = world === 'new' ? ['xiu', 'v', 'user'] : ['ren', 'alt', 'user'];
+    tlAccs.forEach(function (acc) {
+      var arr = d.timelines && d.timelines[acc];
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function (q) {
+        if (sum.updated) return;
+        if (String(q.text || '') !== String(p.text || '')) return;
+        q.comments = p.comments;
+        q.likes = p.likes;
+        q.rt = p.retweets;
+        q.retweets = p.retweets;
+        q.replies = p.replies;
+        q.views = p.views;
+        q.quotes = p.quotes;
+        if (p.imgDesc) { q.imgDesc = p.imgDesc; if (q.type === 'text') q.type = 'image'; }
+        q.musicSong = p.musicSong;
+        q.musicArtist = p.musicArtist;
+        q.mediaLine = p.mediaLine;
+        q.fm = 1;
+        sum.updated = 1;
+        sum.found = 1;
+      });
+    });
+    if (sum.updated) return sum;
+
+    /* 3) 都没有 → 作为最新推文置顶首页（并同步到作者主页） */
+    var nextId = maxPostId(d.groups) + 1;
+    d.seq = (d.seq || 0) + 1;
+    d.groups.unshift({
+      label: '', seq: d.seq,
+      posts: [{
+        id: nextId, avatar: p.avatar, name: p.name, handle: p.handle,
+        acc: p.acc, text: p.text, imgDesc: p.imgDesc,
+        musicSong: p.musicSong, musicArtist: p.musicArtist, mediaLine: p.mediaLine,
+        likes: p.likes, retweets: p.retweets, replies: p.replies, views: p.views, quotes: p.quotes,
+        comments: p.comments, fm: 1
+      }]
+    });
+    sum.posts = 1;
+    sum.found = 1;
+    return sum;
+  }
+
   function maxPostId(groups) {
     var mx = 0;
     (groups || []).forEach(function (g) {
@@ -1927,7 +2151,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
   }
 
   function extractImportBlocks(text) {
-    var out = [], re = /<(tw|hpg)>([\s\S]*?)<\/\1>/gi, m;
+    var out = [], re = /<(tw|hpg|fm)>([\s\S]*?)<\/\1>/gi, m;
     while ((m = re.exec(String(text || '')))) {
       out.push({ type: m[1].toLowerCase(), body: m[2] });
     }
@@ -1957,6 +2181,10 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
           if (r.notifies) p.push(r.notifies + ' 条通知');
           if (r.dms) p.push(r.dms + ' 条私信');
           if (p.length) parts.push(p.join('、'));
+        } else if (r.type === 'fm') {
+          total += r.posts + r.updated;
+          if (r.posts) parts.push('1 条推文详情（' + (r.posts === 1 ? '置顶' : '') + '含完整评论与互动数字）');
+          else if (r.updated) parts.push('已更新这条推文的评论与互动数字');
         } else if (r.type === 'hpg') {
           var c = r.counts || {}, sub = [];
           Object.keys(c).forEach(function (acc) { total += c[acc]; sub.push(accLabel(wk, acc) + ' ' + c[acc] + ' 条'); });
@@ -1972,13 +2200,14 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     var backup = cloneData(CONTENT);
     var results = [];
     blocks.forEach(function (b) {
-      var r = b.type === 'tw' ? importTwBlock(b.body) : importHpgBlock(b.body);
+      var r = b.type === 'tw' ? importTwBlock(b.body) : (b.type === 'fm' ? importFmBlock(b.body) : importHpgBlock(b.body));
       if (r && r.found) results.push(r);
     });
     if (!results.length) return { ok: false, reason: 'empty' };
 
     var anyChange = results.some(function (r) {
       if (r.type === 'hpg') return true;
+      if (r.type === 'fm') return (r.posts + r.updated) > 0;
       return (r.posts + r.trends + r.notifies + r.dms) > 0;
     });
     var message = buildImportMessage(results);
@@ -2127,6 +2356,20 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     return list;
   }
 
+
+  /* 推文里附带的分享歌曲（详情页导入的推文）在卡片上的小横条 */
+  function postMusicLineHtml(p) {
+    if (!p) return '';
+    if (p.musicSong || p.musicArtist) {
+      return '<div class="XTD_MusicCard XTD_MusicCard--inline"><span class="XTD_MusicNote">♫</span><span class="XTD_MusicText">' +
+        esc(p.musicSong || '') + (p.musicArtist ? ' · ' + esc(p.musicArtist) : '') + '</span></div>';
+    }
+    if (p.mediaLine) {
+      return '<div class="XTD_MusicCard XTD_MusicCard--inline"><span class="XTD_MusicNote">◇</span><span class="XTD_MusicText">' + esc(p.mediaLine) + '</span></div>';
+    }
+    return '';
+  }
+
   /* —— 手机模板（x.html 的 Cmtt_post 结构） —— */
   function mobilePostHtml(item) {
     var p = item.p;
@@ -2143,6 +2386,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
         '</div>' +
         '<div class="Cmtt_post_text">' + esc(p.text) + '</div>' +
         media +
+        postMusicLineHtml(p) +
         '<div class="Cmtt_post_actions">' +
           '<div class="Cmtt_action_item ACT_REPLY"><svg viewBox="0 0 24 24"><path d="' + PATH.reply + '"></path></svg><span>' + esc(p.replies) + '</span></div>' +
           '<div class="Cmtt_action_item ACT_RT"><svg viewBox="0 0 24 24"><path d="' + PATH.rt + '"></path></svg><span>' + esc(p.retweets) + '</span></div>' +
@@ -2177,6 +2421,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
         '</div>' +
         '<div class="txt">' + esc(p.text) + '</div>' +
         media +
+        postMusicLineHtml(p) +
         '<div class="Mm_comment_area">' +
           '<div class="Mm_comment_list">' + comments + '</div>' +
           '<div class="Mm_comment_input_box">' +
@@ -2342,7 +2587,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
   /* ============================================================
      个人主页（原 x.html 的 renderView，增加主题 / 账号高亮适配）
      ============================================================ */
-  function profileMediaHtml(p) {
+  function profileMediaBaseHtml(p) {
     if (p.type === 'image') {
       return '<div class="Mg_Post_Media"><div class="Mg_Media_Img">' + esc(p.imgDesc) + '</div></div>';
     }
@@ -2370,6 +2615,22 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
       '</div>';
     }
     return '';
+  }
+
+
+  /* 主页媒体：基础样式只画一种；详情页导入的推文可能同时有配图与分享歌曲，两种都显示 */
+  function profileMediaHtml(p) {
+    var html = profileMediaBaseHtml(p);
+    if (p && p.musicSong && p.type !== 'music') {
+      html += '<div class="Mg_Post_Media"><div class="Mg_Media_Music">' +
+        '<div class="Mg_Music_Cover" style="display:flex;align-items:center;justify-content:center;font-size:18px;">♫</div>' +
+        '<div class="Mg_Music_Info">' +
+          '<div class="Mg_Music_Title">' + esc(p.musicSong || '') + '</div>' +
+          '<div class="Mg_Music_Artist">' + esc(p.musicArtist || '') + '</div>' +
+        '</div>' +
+      '</div></div>';
+    }
+    return html;
   }
 
   /* 刷推特里的帖子作者是否对应当前视角可查看的角色账号（大号/小号/user），返回账号 key 或 '' */
@@ -2417,6 +2678,10 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
           views: p.views || '0',
           type: p.imgDesc ? 'image' : 'text',
           imgDesc: p.imgDesc || '',
+          musicSong: p.musicSong || '',
+          musicArtist: p.musicArtist || '',
+          mediaLine: p.mediaLine || '',
+          quotes: p.quotes || '',
           comments: p.comments || []
         });
       });
@@ -2444,8 +2709,8 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
   function profilePostHtml(data, p, postNum) {
     var comments = (p.comments || []).map(commentHtml).join('');
-    return '<div class="Mg_Post_Wrapper">' +
-      '<div class="Mg_Post">' +
+    return '<div class="Mg_Post_Wrapper" data-pidx="' + postNum + '">' +
+      '<div class="Mg_Post" data-pidx="' + postNum + '">' +
         '<div class="Mg_Post_Avatar" style="background-image:' + (data.avatar ? "url('" + esc(data.avatar) + "')" : 'none') + ';"></div>' +
         '<div class="Mg_Post_Body">' +
           '<div class="Mg_Post_Header">' +
@@ -2535,6 +2800,9 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
   function openProfile(acc) {
     renderProfile(acc || 'user');
+    TWEET_DETAIL = null;
+    var tvw = $('view-tweet');
+    if (tvw) tvw.classList.add('hidden');
     $('view-timeline').classList.add('hidden');
     $('view-profile').classList.remove('hidden');
     $('SCROLL_AREA_V6').scrollTop = 0;
@@ -2548,6 +2816,9 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
   function closeProfile() {
     closeEditProfile();
     closePersonaEdit();
+    TWEET_DETAIL = null;
+    var tvw0 = $('view-tweet');
+    if (tvw0) tvw0.classList.add('hidden');
     var pv = $('view-profile');
     if (pv) pv.classList.add('hidden');
     var tv = $('view-timeline');
@@ -2557,6 +2828,197 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
   function closeMenu() {
     var box = $('ACCOUNT_MENU_V6');
     if (box) box.style.display = 'none';
+  }
+
+
+  /* ============================================================
+     推文详情页（点击首页 / 角色主页的推文卡片进入）
+     ============================================================ */
+  var TWEET_DETAIL = null;   /* { world, from: 'feed' | 'profile', acc, vm, realPost } */
+
+  function findFeedPostByKey(key) {
+    var m = /^k(\d+)_(\d+)$/.exec(String(key || ''));
+    if (!m) return null;
+    var W = CURRENT();
+    var g = W.groups[parseInt(m[1], 10)];
+    if (!g) return null;
+    return (g.posts || [])[parseInt(m[2], 10)] || null;
+  }
+
+  function findTwSourcePost(world, id) {
+    var d = CONTENT[world] || {};
+    var found = null;
+    (d.groups || []).forEach(function (g) {
+      (g.posts || []).forEach(function (p) { if (!found && String(p.id) === String(id)) found = p; });
+    });
+    return found;
+  }
+
+  function openTweetDetail(opts) {
+    opts = opts || {};
+    var W = CURRENT(), world = W.key;
+    var vm = null, realPost = null, from = opts.source || 'feed', acc = '';
+    if (from === 'feed') {
+      var p = opts.post;
+      if (!p) return;
+      realPost = p;
+      vm = {
+        name: p.name || '', handle: p.handle || '', avatar: p.avatar || '', text: p.text || '',
+        imgDesc: p.imgDesc || '', musicSong: p.musicSong || '', musicArtist: p.musicArtist || '',
+        mediaLine: p.mediaLine || '', time: '',
+        likes: p.likes || '0', retweets: p.retweets || '0', replies: p.replies || '0',
+        views: p.views || '0', quotes: p.quotes || '',
+        comments: p.comments || []
+      };
+    } else {
+      acc = opts.acc || STATE.profile;
+      var cfg = W.cfg[acc];
+      if (!cfg) return;
+      var tl = profileTimeline(acc);
+      var tp = tl[opts.index];
+      if (!tp) return;
+      var src = tp;
+      if (typeof tp.id === 'string' && tp.id.indexOf('tw-') === 0) {
+        src = findTwSourcePost(world, tp.id.slice(3)) || tp;
+      }
+      realPost = src;
+      vm = {
+        name: cfg.name || '', handle: cfg.handle || '', avatar: cfg.avatar || '', text: tp.text || '',
+        imgDesc: tp.imgDesc || src.imgDesc || '',
+        musicSong: src.musicSong || '', musicArtist: src.musicArtist || '',
+        mediaLine: src.mediaLine || '',
+        time: tp.time || '',
+        likes: tp.likes || '0',
+        retweets: (src.retweets != null && src.retweets !== '') ? src.retweets : (tp.rt || '0'),
+        replies: tp.replies || '0',
+        views: tp.views || src.views || '0',
+        quotes: src.quotes || '',
+        comments: (realPost && realPost.comments) || tp.comments || []
+      };
+    }
+    TWEET_DETAIL = { world: world, from: from, acc: acc, vm: vm, realPost: realPost };
+    renderTweetDetail();
+    $('view-timeline').classList.add('hidden');
+    $('view-profile').classList.add('hidden');
+    $('view-tweet').classList.remove('hidden');
+    var sc = $('TWEET_DETAIL_SCROLL');
+    if (sc) sc.scrollTop = 0;
+    closeMenu();
+    closeCompose();
+    closeDmDetail();
+    closeEditProfile();
+    closePersonaEdit();
+  }
+
+  function renderTweetDetail() {
+    if (!TWEET_DETAIL) return;
+    var vm = TWEET_DETAIL.vm;
+    var accForAv = accByAvatar(vm.avatar);
+    var handle = String(vm.handle || '').replace(/^@+/, '');
+    var media = '';
+    if (vm.imgDesc) {
+      media += '<div class="XTD_Media"><div class="XTD_MediaCap">' + esc(vm.imgDesc) + '</div></div>';
+    }
+    if (vm.musicSong || vm.musicArtist) {
+      media += '<div class="XTD_MusicCard"><span class="XTD_MusicNote">♫</span><div class="XTD_MusicInfo">' +
+        '<div class="XTD_MusicTitle">' + esc(vm.musicSong || '') + '</div>' +
+        '<div class="XTD_MusicArtist">' + esc(vm.musicArtist || '') + '</div>' +
+        '</div></div>';
+    } else if (vm.mediaLine) {
+      media += '<div class="XTD_MusicCard"><span class="XTD_MusicNote">◇</span><div class="XTD_MusicInfo">' +
+        '<div class="XTD_MusicArtist">' + esc(vm.mediaLine) + '</div>' +
+        '</div></div>';
+    }
+    var stats = '' +
+      '<div class="XTD_Stat"><b>' + esc(vm.replies || '0') + '</b><span>评论</span></div>' +
+      '<div class="XTD_Stat"><b>' + esc(vm.retweets || '0') + '</b><span>转发</span></div>' +
+      (vm.quotes ? '<div class="XTD_Stat"><b>' + esc(vm.quotes) + '</b><span>引用</span></div>' : '') +
+      '<div class="XTD_Stat"><b>' + esc(vm.likes || '0') + '</b><span>喜欢</span></div>' +
+      '<div class="XTD_Stat"><b>' + esc(vm.views || '0') + '</b><span>查看</span></div>';
+    $('TWEET_DETAIL_MAIN').innerHTML =
+      '<div class="XTD_Main">' +
+        '<div class="XTD_Head">' +
+          '<div class="XTD_Avatar' + (accForAv ? ' censy-click-avatar' : '') + '" data-avatar="' + esc(vm.avatar) + '" style="background-image:url(\'' + esc(vm.avatar) + '\')"></div>' +
+          '<div class="XTD_Who">' +
+            '<div class="XTD_Name">' + esc(vm.name || '') + '</div>' +
+            '<div class="XTD_Handle">@' + esc(handle) + '</div>' +
+          '</div>' +
+        '</div>' +
+        (vm.text ? '<div class="XTD_Text">' + esc(vm.text) + '</div>' : '') +
+        media +
+        (vm.time ? '<div class="XTD_Time">' + esc(vm.time) + '</div>' : '') +
+        '<div class="XTD_Stats">' + stats + '</div>' +
+        '<div class="XTD_Actions">' +
+          '<div class="XTD_Action ACT_REPLY" title="回复"><svg viewBox="0 0 24 24">' + ICON.comment + '</svg></div>' +
+          '<div class="XTD_Action ACT_RT" title="转发"><svg viewBox="0 0 24 24">' + ICON.retweet + '</svg></div>' +
+          '<div class="XTD_Action ACT_LIKE" title="喜欢"><svg viewBox="0 0 24 24">' + ICON.like + '</svg><span class="like-num">' + esc(vm.likes || '0') + '</span></div>' +
+          '<div class="XTD_Action" title="分享"><svg viewBox="0 0 24 24">' + ICON.share + '</svg></div>' +
+        '</div>' +
+      '</div>';
+
+    var cs = vm.comments || [];
+    var ch = cs.map(function (c) {
+      var cav = c.avatar || '';
+      var clk = accByAvatar(cav) ? ' censy-click-avatar' : '';
+      var chd = String(c.handle || '').replace(/^@+/, '');
+      return '<div class="XTD_Comment">' +
+        '<div class="XTD_CommentAvatar' + clk + '" data-avatar="' + esc(cav) + '" style="background-image:url(\'' + esc(cav) + '\')"></div>' +
+        '<div class="XTD_CommentBody">' +
+          '<div class="XTD_CommentMeta"><span class="XTD_CommentName">' + esc(c.name || '') + '</span>' +
+            (chd ? '<span class="XTD_CommentHandle">@' + esc(chd) + '</span>' : '') +
+          '</div>' +
+          '<div class="XTD_CommentText">' + esc(c.text || '') + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    $('TWEET_DETAIL_COMMENTS').innerHTML =
+      '<div class="XTD_CommentsTitle">评论' + (cs.length ? ' · ' + cs.length : '') + '</div>' +
+      (ch || '<div class="XTD_NoComments">还没有评论</div>');
+  }
+
+  function closeTweetDetail() {
+    if (!TWEET_DETAIL) {
+      var tv0 = $('view-tweet');
+      if (tv0) tv0.classList.add('hidden');
+      return;
+    }
+    var from = TWEET_DETAIL.from;
+    TWEET_DETAIL = null;
+    var tv = $('view-tweet');
+    if (tv) tv.classList.add('hidden');
+    if (from === 'profile') {
+      $('view-timeline').classList.add('hidden');
+      $('view-profile').classList.remove('hidden');
+    } else {
+      $('view-profile').classList.add('hidden');
+      $('view-timeline').classList.remove('hidden');
+    }
+  }
+
+  function sendTweetDetailReply() {
+    if (!TWEET_DETAIL) return;
+    var inp = $('TWEET_DETAIL_INPUT');
+    var text = inp ? inp.value.trim() : '';
+    if (!text) return;
+    var me = Z_CONFIG.user;
+    var c = { avatar: me.avatar, name: me.name, handle: Z_CONFIG.user.handle || '', text: text };
+    var vm = TWEET_DETAIL.vm;
+    if (TWEET_DETAIL.realPost) {
+      if (!Array.isArray(TWEET_DETAIL.realPost.comments)) TWEET_DETAIL.realPost.comments = [];
+      TWEET_DETAIL.realPost.comments.push(c);
+      TWEET_DETAIL.realPost.replies = String(TWEET_DETAIL.realPost.comments.length);
+      vm.comments = TWEET_DETAIL.realPost.comments;
+      vm.replies = TWEET_DETAIL.realPost.replies;
+      saveContentStore();
+    } else {
+      if (!vm.comments) vm.comments = [];
+      vm.comments.push(c);
+      vm.replies = String(vm.comments.length);
+    }
+    if (inp) inp.value = '';
+    renderTweetDetail();
+    renderPosts();
+    try { renderProfile(STATE.profile); } catch (e) {}
   }
 
   /* ============================================================
@@ -2930,13 +3392,13 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
     /* 粘贴的是 <tw> / <hpg> 导入文本 → 自动识别并导入到对应视角 */
     /* 从聊天窗口/网页复制时，尖括号可能被转义成 &lt;tw&gt; 或全角 ＜tw＞，这里兼容还原 */
-    if (!/<(tw|hpg)>/i.test(content) && /&lt;\s*(tw|hpg)\s*&gt;/i.test(content)) {
+    if (!/<(tw|hpg|fm)>/i.test(content) && /&lt;\s*(tw|hpg|fm)\s*&gt;/i.test(content)) {
       content = content.replace(/&lt;/g, '<').replace(/&gt;/g, '>');
     }
-    if (!/<(tw|hpg)>/i.test(content) && /＜\s*(tw|hpg)\s*＞/i.test(content)) {
+    if (!/<(tw|hpg|fm)>/i.test(content) && /＜\s*(tw|hpg|fm)\s*＞/i.test(content)) {
       content = content.replace(/＜/g, '<').replace(/＞/g, '>');
     }
-    if (/<(tw|hpg)>/i.test(content)) {
+    if (/<(tw|hpg|fm)>/i.test(content)) {
       var blocks = extractImportBlocks(content);
       if (!blocks.length) {
         showToast('导入文本不完整，请检查是否复制全了', 2800);
@@ -2957,6 +3419,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     var loose = [];
     if (/<(?:hpgtxt|hpgimg|hpgmsc|hpglink|reninfo|altinfo|usrinfo)>/i.test(content)) loose.push({ type: 'hpg', body: content });
     if (/<(?:post|trend|notify|dm)>/i.test(content)) loose.push({ type: 'tw', body: content });
+    if (/<(?:fmbody|fmcon|numbox)>/i.test(content)) loose.push({ type: 'fm', body: content });
     if (loose.length) {
       var lres = importBlocks(loose);
       if (!lres.ok) {
@@ -2971,7 +3434,7 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
     /* 完全不像导入文本：页面里没有旧版聊天输入框时给出明确提示，避免「点了发帖什么都没发生」 */
     if (String(content || '').trim() && !$('mufy_chat_input_box')) {
-      showToast('未识别到导入内容：请粘贴带 <tw>…</tw> 或 <hpg>…</hpg> 的完整文本', 4600);
+      showToast('未识别到导入内容：请粘贴带 <tw>…</tw>、<hpg>…</hpg> 或 <fm>…</fm> 的完整文本', 4600);
       return;
     }
 
@@ -3058,9 +3521,14 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
     var rtBtn = e.target.closest('.ACT_RT');
     if (rtBtn) { showToast('已转发'); return; }
 
-    /* 展开 / 收起回复框 */
+    /* 展开 / 收起回复框（详情页里则聚焦回复输入框） */
     var replyBtn = e.target.closest('.ACT_REPLY');
     if (replyBtn) {
+      if (replyBtn.closest('#view-tweet')) {
+        var ti = $('TWEET_DETAIL_INPUT');
+        if (ti) ti.focus();
+        return;
+      }
       var wrap = replyBtn.closest('.Cmtt_post, .post');
       if (wrap) toggleReply(wrap);
       return;
@@ -3072,6 +3540,23 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
       var wrap2 = sendBtn.closest('.Cmtt_post, .post');
       if (wrap2) submitReply(wrap2);
       return;
+    }
+
+    /* 点击推文卡片（头像 / 互动按钮 / 输入框除外）→ 打开推文详情页 */
+    if (!(e.target.closest && e.target.closest('#view-tweet'))) {
+      var skipSel = 'button, a, input, textarea, .censy-click-avatar, .actions, .Cmtt_post_actions, .Mm_comment_input_box, .ACT_LIKE, .ACT_RT, .ACT_REPLY, .ACT_SEND_REPLY, .ACT_REPLY_BTN, .Mg_Post_Avatar';
+      if (!(e.target.closest && e.target.closest(skipSel))) {
+        var cardEl = e.target.closest && e.target.closest('article.post, .Cmtt_post');
+        if (cardEl) {
+          var fp = findFeedPostByKey(cardEl.getAttribute('data-key'));
+          if (fp) { openTweetDetail({ source: 'feed', post: fp }); return; }
+        }
+        var pCard = e.target.closest && e.target.closest('#POST_LIST_V6 .Mg_Post');
+        if (pCard) {
+          var pIdx = parseInt(pCard.getAttribute('data-pidx'), 10);
+          if (pIdx > 0) { openTweetDetail({ source: 'profile', acc: STATE.profile, index: pIdx - 1 }); return; }
+        }
+      }
     }
 
     /* 打开私信详情 */
@@ -3172,6 +3657,13 @@ const FOLLOWING_V2 = ["薛山烬","修","V","小羊别怕","人生是一场漫�
 
     /* 返回时间线 */
     $('BTN_BACK_TO_TIMELINE').addEventListener('click', closeProfile);
+
+    /* 推文详情页：返回 / 发送回复 / 回车发送 */
+    $('BTN_BACK_TO_TWEET').addEventListener('click', closeTweetDetail);
+    $('BTN_TWEET_DETAIL_SEND').addEventListener('click', sendTweetDetailReply);
+    $('TWEET_DETAIL_INPUT').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); sendTweetDetailReply(); }
+    });
 
     /* 编辑个人资料弹窗 */
     $('BTN_EDIT_PROF_CLOSE').addEventListener('click', closeEditProfile);
